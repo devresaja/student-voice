@@ -64,4 +64,23 @@ final class Database
 
         return (int) self::connection()->lastInsertId();
     }
+
+    public static function transaction(callable $callback): mixed
+    {
+        $pdo = self::connection();
+        $pdo->beginTransaction();
+
+        try {
+            $result = $callback();
+            $pdo->commit();
+
+            return $result;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
 }
