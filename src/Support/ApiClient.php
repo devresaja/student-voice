@@ -31,6 +31,16 @@ final class ApiClient
 
     private static function request(string $method, string $url, ?array $body = null): array
     {
+        $sessionActive = session_status() === PHP_SESSION_ACTIVE;
+        $sessionName = session_name();
+        $sessionId = session_id();
+
+        // API memakai session file yang sama. Kalau lock PHP masih dipegang,
+        // panggilan ini menunggu API yang justru menunggu lock tersebut.
+        if ($sessionActive) {
+            session_write_close();
+        }
+
         $ch = curl_init($url);
 
         $headers = ['Accept: application/json'];
@@ -44,13 +54,18 @@ final class ApiClient
             CURLOPT_CUSTOMREQUEST => $method,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_COOKIE => session_name() . '=' . session_id(),
+            CURLOPT_COOKIE => $sessionName . '=' . $sessionId,
             CURLOPT_TIMEOUT => 10,
         ]);
 
         $raw = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
+
+        if ($sessionActive && session_status() !== PHP_SESSION_ACTIVE) {
+            session_id($sessionId);
+            session_start();
+        }
 
         $decoded = is_string($raw) ? json_decode($raw, true) : null;
 
