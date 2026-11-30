@@ -11,8 +11,7 @@ use App\Core\Router;
 use App\Core\View;
 use App\Support\ApiClient;
 
-// Kritik hanya untuk rapat internal; form publik sengaja tidak menawarkannya.
-const KATEGORI_PUBLIK = ['saran' => 'Saran', 'harapan' => 'Harapan'];
+const KATEGORI_PUBLIK = ['saran' => 'Saran', 'harapan' => 'Harapan', 'kritik' => 'Kritik'];
 const LABEL_KATEGORI = ['saran' => 'Saran', 'harapan' => 'Harapan', 'kritik' => 'Kritik'];
 const BULAN = [
     1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',

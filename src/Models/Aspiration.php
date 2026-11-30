@@ -25,11 +25,7 @@ final class Aspiration
     {
         $kategori = (string) ($data['kategori'] ?? '');
 
-        if ($kategori === 'kritik') {
-            throw new ApiException('Kategori kritik hanya dipakai internal OSIS.', 422);
-        }
-
-        if (!in_array($kategori, self::PUBLIC_KATEGORI, true)) {
+        if (!in_array($kategori, self::KATEGORI, true)) {
             throw new ApiException('Kategori tidak valid.', 422);
         }
 
@@ -86,9 +82,8 @@ final class Aspiration
 
     public static function findByKode(string $kode): ?array
     {
-        // Endpoint lacak bersifat publik: kritik tidak boleh ikut terbaca.
-        return Database::first(
-            self::SELECT_BASE . " WHERE a.kode = ? AND a.kategori <> 'kritik' AND a.deleted_at IS NULL LIMIT 1",
+                return Database::first(
+            self::SELECT_BASE . " WHERE a.kode = ? AND a.deleted_at IS NULL LIMIT 1",
             [$kode]
         );
     }

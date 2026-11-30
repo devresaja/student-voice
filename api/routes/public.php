@@ -18,11 +18,7 @@ $router->post('/v1/aspirations', api_route(static function (): void {
     $body = Request::json();
     $kategori = Input::requiredString($body, 'kategori', 'Kategori');
 
-    if ($kategori === 'kritik') {
-        throw new ApiException('Kategori kritik hanya dipakai internal OSIS.', 422);
-    }
-
-    if (!in_array($kategori, Aspiration::PUBLIC_KATEGORI, true)) {
+    if (!in_array($kategori, Aspiration::KATEGORI, true)) {
         throw new ApiException('Kategori tidak valid.', 422);
     }
 

@@ -9,7 +9,7 @@
             <span class="accent">WUJUDKAN</span>
             <span>PERUBAHAN.</span>
         </h1>
-        <p>Sampaikan saran dan harapanmu. OSIS membahas setiap aspirasi dan kamu bisa melacaknya dengan satu kode.</p>
+        <p>Sampaikan kritik, saran, dan harapanmu. OSIS membahas setiap aspirasi dan kamu bisa melacaknya dengan satu kode.</p>
         <div class="hero-actions">
             <a class="btn btn-solid" href="/lapor">SAMPAIKAN ASPIRASI &rarr;</a>
             <a class="btn btn-outline" href="/lacak">LACAK ASPIRASI</a>
