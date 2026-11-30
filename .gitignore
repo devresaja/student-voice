@@ -1,0 +1,24 @@
+# Kredensial & data lokal
+config/database.php
+config/config.local.php
+.env
+*.env.local
+
+# Storage
+storage/logs/*
+storage/exports/*
+storage/backup/*
+!storage/logs/.gitkeep
+!storage/exports/.gitkeep
+!storage/backup/.gitkeep
+
+# Backup & dump
+*.sql.gz
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
