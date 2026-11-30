@@ -305,40 +305,19 @@ function admin_initials(?string $name): string
     return $initials;
 }
 
-function admin_trash_code(string $tahap): string
+function admin_trash_code(string $tahap, ?string &$error = null): ?string
 {
-    $key = '_trash_' . $tahap;
+    $response = ApiClient::get('/admin/aspirations/trash-code', ['tahap' => $tahap]);
 
-    if (!isset($_SESSION[$key]) || !is_string($_SESSION[$key])) {
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        $code = '';
+    if (!api_ok($response)) {
+        $error = api_error($response);
 
-        for ($i = 0; $i < 6; $i++) {
-            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-        }
-
-        $_SESSION[$key] = $code;
+        return null;
     }
 
-    return $_SESSION[$key];
-}
+    $code = $response['data']['kode'] ?? null;
 
-function admin_trash_check(string $tahap, string $typed): bool
-{
-    $key = '_trash_' . $tahap;
-    $expected = $_SESSION[$key] ?? null;
-
-    if (!is_string($expected) || $expected === '') {
-        return false;
-    }
-
-    if (!hash_equals($expected, strtoupper(trim($typed)))) {
-        return false;
-    }
-
-    unset($_SESSION[$key]);
-
-    return true;
+    return is_string($code) && $code !== '' ? $code : null;
 }
 
 function admin_is_self(array $user): bool
