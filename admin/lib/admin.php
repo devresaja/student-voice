@@ -173,7 +173,20 @@ function api_one(array $response): ?array
         return $data;
     }
 
-    foreach (['item', 'aspiration', 'user', 'status'] as $key) {
+    foreach (['item', 'aspiration'] as $key) {
+        if (isset($data[$key]) && is_array($data[$key])) {
+            $item = $data[$key];
+
+            // Sebagian API memisahkan log di samping objek utamanya.
+            if (!isset($item['log']) && isset($data['log']) && is_array($data['log'])) {
+                $item['log'] = $data['log'];
+            }
+
+            return $item;
+        }
+    }
+
+    foreach (['user', 'status'] as $key) {
         if (isset($data[$key]) && is_array($data[$key])) {
             return $data[$key];
         }
