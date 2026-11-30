@@ -561,4 +561,49 @@ $router->get('/lacak/{kode}', function (string $kode): void {
     ], 'landing/layout');
 });
 
+$router->get('/aspirasi-terbit', function (): void {
+    $filter = strtolower(Request::query('kategori', 'semua'));
+
+    if (!in_array($filter, ['semua', 'saran', 'harapan'], true)) {
+        $filter = 'semua';
+    }
+
+    $query = $filter === 'semua' ? [] : ['kategori' => $filter];
+    $items = array_values(array_filter(publicAspirations($query), 'isPublik'));
+
+    if ($filter !== 'semua') {
+        $items = array_values(array_filter(
+            $items,
+            static fn (array $item): bool => kategoriOf($item) === $filter
+        ));
+    }
+
+    View::render('landing/aspirasi-terbit', [
+        'title' => 'Aspirasi Terbit',
+        'active' => 'terbit',
+        'appBar' => ['title' => 'Aspirasi Terbit', 'back' => '/'],
+        'filter' => $filter,
+        'items' => array_map('publicItem', $items, array_keys($items)),
+    ], 'landing/layout');
+});
+
+$router->get('/transparansi', function (): void {
+    View::render('landing/transparansi', [
+        'title' => 'Transparansi',
+        'active' => 'transparansi',
+        'appBar' => ['title' => 'Transparansi', 'back' => '/'],
+        'stats' => publicStats(),
+        'rekap' => rekapBulan(),
+        'diperbarui' => diperbarui(),
+    ], 'landing/layout');
+});
+
+$router->get('/tentang', function (): void {
+    View::render('landing/tentang', [
+        'title' => 'Tentang',
+        'active' => 'tentang',
+        'appBar' => ['title' => 'Tentang', 'back' => '/'],
+    ], 'landing/layout');
+});
+
 $router->dispatch();
