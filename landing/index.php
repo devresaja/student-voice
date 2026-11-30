@@ -360,4 +360,205 @@ $router->get('/', function (): void {
     ], 'landing/layout');
 });
 
+$router->get('/lapor', function (): void {
+    $errors = $_SESSION['lapor_errors'] ?? [];
+    $old = $_SESSION['lapor_old'] ?? [];
+    $flash = $_SESSION['lapor_flash'] ?? null;
+    unset($_SESSION['lapor_errors'], $_SESSION['lapor_old'], $_SESSION['lapor_flash']);
+
+    View::render('landing/lapor', [
+        'title' => 'Sampaikan Aspirasi',
+        'appBar' => ['title' => 'Sampaikan Aspirasi', 'back' => '/'],
+        'errors' => is_array($errors) ? $errors : [],
+        'old' => is_array($old) ? $old : [],
+        'flash' => $flash,
+    ], 'landing/layout');
+});
+
+$router->post('/lapor', function (): void {
+    verifyForm();
+
+    if (rateLimitBlocked('lapor', 3, 3600)) {
+        $_SESSION['lapor_errors'] = ['form' => 'Terlalu banyak kiriman dari jaringan ini. Coba lagi dalam satu jam.'];
+        Request::redirect('/lapor');
+    }
+
+    $kategori = strtolower(Request::string('kategori'));
+    $judul = Request::string('judul');
+    $isi = Request::string('isi');
+    $nama = Request::string('nama');
+    $kelas = Request::string('kelas');
+    $tampilNama = Request::boolean('tampil_nama') && $nama !== '';
+
+    $errors = [];
+
+    if (!isset(KATEGORI_PUBLIK[$kategori])) {
+        $errors['kategori'] = 'Pilih kategori saran atau harapan.';
+    }
+    if ($judul === '') {
+        $errors['judul'] = 'Judul wajib diisi.';
+    } elseif (mb_strlen($judul) > 150) {
+        $errors['judul'] = 'Judul maksimal 150 karakter.';
+    }
+    if ($isi === '') {
+        $errors['isi'] = 'Isi aspirasi wajib diisi.';
+    } elseif (mb_strlen($isi) > 5000) {
+        $errors['isi'] = 'Isi aspirasi maksimal 5000 karakter.';
+    }
+    if (mb_strlen($nama) > 100) {
+        $errors['nama'] = 'Nama maksimal 100 karakter.';
+    }
+    if (mb_strlen($kelas) > 50) {
+        $errors['kelas'] = 'Kelas / unit maksimal 50 karakter.';
+    }
+
+    if ($errors !== []) {
+        $_SESSION['lapor_errors'] = $errors;
+        $_SESSION['lapor_old'] = compact('kategori', 'judul', 'isi', 'nama', 'kelas', 'tampilNama');
+        Request::redirect('/lapor');
+    }
+
+    $_SESSION['aspirasi_draft'] = [
+        'kategori' => $kategori,
+        'judul' => $judul,
+        'isi' => $isi,
+        'nama' => $nama,
+        'kelas' => $kelas,
+        'tampil_nama' => $tampilNama,
+    ];
+
+    Request::redirect('/konfirmasi');
+});
+
+$router->get('/konfirmasi', function (): void {
+    $draft = $_SESSION['aspirasi_draft'] ?? null;
+
+    if (!is_array($draft)) {
+        Request::redirect('/lapor');
+    }
+
+    $error = $_SESSION['konfirmasi_error'] ?? null;
+    unset($_SESSION['konfirmasi_error']);
+
+    View::render('landing/konfirmasi', [
+        'title' => 'Periksa Sebelum Kirim',
+        'appBar' => ['title' => 'Periksa Sebelum Kirim', 'back' => '/lapor'],
+        'draft' => $draft,
+        'error' => $error,
+    ], 'landing/layout');
+});
+
+$router->post('/konfirmasi', function (): void {
+    verifyForm();
+
+    $draft = $_SESSION['aspirasi_draft'] ?? null;
+
+    if (!is_array($draft)) {
+        Request::redirect('/lapor');
+    }
+
+    if (rateLimitBlocked('kirim', 3, 3600)) {
+        $_SESSION['konfirmasi_error'] = 'Batas kiriman tercapai. Coba lagi dalam satu jam.';
+        Request::redirect('/konfirmasi');
+    }
+
+    $response = ApiClient::post('/aspirations', [
+        'kategori' => (string) $draft['kategori'],
+        'judul' => (string) $draft['judul'],
+        'isi' => (string) $draft['isi'],
+        'nama' => (string) $draft['nama'],
+        'kelas' => (string) $draft['kelas'],
+        'tampil_nama' => (bool) $draft['tampil_nama'],
+    ]);
+
+    $kode = (string) (apiData($response)['kode'] ?? '');
+
+    if (($response['ok'] ?? false) !== true || $kode === '') {
+        $pesan = (string) ($response['error'] ?? '');
+        $_SESSION['konfirmasi_error'] = $pesan !== ''
+            ? $pesan
+            : 'Aspirasi belum terkirim. Coba lagi sebentar lagi.';
+        Request::redirect('/konfirmasi');
+    }
+
+    unset($_SESSION['aspirasi_draft']);
+    $_SESSION['kode_sukses'] = $kode;
+
+    Request::redirect('/lapor/sukses');
+});
+
+$router->get('/lapor/sukses', function (): void {
+    $kode = (string) ($_SESSION['kode_sukses'] ?? '');
+    unset($_SESSION['kode_sukses']);
+
+    if ($kode === '') {
+        Request::redirect('/lacak');
+    }
+
+    View::render('landing/sukses', [
+        'title' => 'Aspirasi Terkirim',
+        'appBar' => ['title' => 'Aspirasi Terkirim', 'back' => '/'],
+        'kode' => $kode,
+    ], 'landing/layout');
+});
+
+$router->get('/lacak', function (): void {
+    $kode = strtoupper(Request::query('kode'));
+
+    if ($kode !== '') {
+        Request::redirect('/lacak/' . rawurlencode($kode));
+    }
+
+    View::render('landing/lacak', [
+        'title' => 'Lacak Aspirasi',
+        'appBar' => ['title' => 'Lacak Aspirasi', 'back' => '/'],
+        'kode' => '',
+        'error' => null,
+    ], 'landing/layout');
+});
+
+$router->get('/lacak/{kode}', function (string $kode): void {
+    $kode = strtoupper(trim(rawurldecode($kode)));
+    $aspirasi = [];
+    $error = null;
+    $response = [];
+
+    if (!kodeValid($kode)) {
+        $error = 'Format kode pelacakan tidak dikenali.';
+    } else {
+        $response = ApiClient::get('/aspirations/track/' . rawurlencode($kode));
+
+        if (($response['ok'] ?? false) === true) {
+            $data = apiData($response);
+
+            if (isset($data['aspirasi']) && is_array($data['aspirasi'])) {
+                $data = $data['aspirasi'];
+            }
+
+            $aspirasi = $data;
+        } else {
+            $error = (int) ($response['status'] ?? 0) === 404
+                ? 'Kode tidak ditemukan. Periksa kembali penulisannya.'
+                : 'Status belum bisa dimuat. Coba beberapa saat lagi.';
+        }
+    }
+
+    if ($aspirasi === [] && $error === null) {
+        $error = 'Kode tidak ditemukan. Periksa kembali penulisannya.';
+    }
+
+    if ($error !== null && (int) ($response['status'] ?? 0) === 404) {
+        http_response_code(404);
+    }
+
+    View::render('landing/status', [
+        'title' => 'Status Aspirasi',
+        'appBar' => ['title' => 'Status Aspirasi', 'back' => '/lacak'],
+        'kode' => $kode,
+        'aspirasi' => $aspirasi,
+        'timeline' => $aspirasi === [] ? [] : timelineFor($aspirasi),
+        'error' => $error,
+    ], 'landing/layout');
+});
+
 $router->dispatch();
