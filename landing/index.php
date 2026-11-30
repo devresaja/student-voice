@@ -366,6 +366,19 @@ $router->get('/lapor', function (): void {
     $flash = $_SESSION['lapor_flash'] ?? null;
     unset($_SESSION['lapor_errors'], $_SESSION['lapor_old'], $_SESSION['lapor_flash']);
 
+    $draft = $_SESSION['aspirasi_draft'] ?? null;
+
+    if ($old === [] && is_array($draft)) {
+        $old = [
+            'kategori' => (string) ($draft['kategori'] ?? 'saran'),
+            'judul' => (string) ($draft['judul'] ?? ''),
+            'isi' => (string) ($draft['isi'] ?? ''),
+            'nama' => (string) ($draft['nama'] ?? ''),
+            'kelas' => (string) ($draft['kelas'] ?? ''),
+            'tampilNama' => (bool) ($draft['tampil_nama'] ?? false),
+        ];
+    }
+
     View::render('landing/lapor', [
         'title' => 'Sampaikan Aspirasi',
         'appBar' => ['title' => 'Sampaikan Aspirasi', 'back' => '/'],
