@@ -2156,3 +2156,83 @@ textarea {
         animation: none;
     }
 }
+
+/* --- tata letak: footer menempel di bawah --- */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body > main {
+    flex: 1 0 auto;
+}
+
+.site-footer {
+    margin-top: auto;
+}
+
+/* --- kartu aspirasi terbit: bisa diklik --- */
+a.pub-card {
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+a.pub-card:hover,
+a.pub-card:focus-visible {
+    border-color: var(--ink);
+    background: rgba(25, 24, 20, .03);
+}
+
+.pub-kode {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--mute);
+}
+
+.pub-more {
+    margin-top: 4px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--red);
+}
+
+/* --- halaman detail aspirasi --- */
+.detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.detail-kode {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--mute);
+}
+
+.detail-body {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    margin: 0;
+}
+
+.detail-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+    padding: 18px 0 8px;
+    font-size: 11px;
+    color: var(--mute);
+}
+
+.link-accent {
+    color: var(--red);
+    font-weight: 700;
+}

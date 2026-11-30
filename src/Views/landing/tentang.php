@@ -20,6 +20,10 @@
                 <strong>Harapan</strong>
                 <p>Keinginan untuk kondisi sekolah ke depan, baik untuk siswa maupun kegiatan belajar.</p>
             </div>
+            <div class="kv">
+                <strong>Kritik</strong>
+                <p>Hal yang dinilai kurang tepat dan perlu diperbaiki. Kritik dibaca langsung oleh pengurus OSIS, tidak ditampilkan di halaman publik.</p>
+            </div>
         </div>
     </section>
 

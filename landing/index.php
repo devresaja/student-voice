@@ -219,6 +219,7 @@ function publicItem(array $item, int $index): array
 
     return [
         'nomor' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
+        'kode' => (string) ($item['kode'] ?? ''),
         'kategori' => LABEL_KATEGORI[$kategori] ?? ucfirst($kategori),
         'judul' => (string) ($item['judul'] ?? ''),
         'status' => $status['nama'],
@@ -611,6 +612,42 @@ $router->get('/aspirasi-terbit', function (): void {
         'appBar' => ['title' => 'Aspirasi Terbit', 'back' => '/'],
         'filter' => $filter,
         'items' => array_map('publicItem', $items, array_keys($items)),
+    ], 'landing/layout');
+});
+
+$router->get('/aspirasi-terbit/{kode}', function (string $kode): void {
+    $response = ApiClient::get('/aspirations/track/' . urlencode(strtoupper($kode)));
+    $item = $response['data'] ?? null;
+
+    if (!is_array($item) || ($item['tahap'] ?? '') !== 'rilis') {
+        http_response_code(404);
+        View::render('landing/aspirasi-detail', [
+            'title' => 'Aspirasi tidak ditemukan',
+            'active' => 'terbit',
+            'appBar' => ['title' => 'Aspirasi Terbit', 'back' => '/aspirasi-terbit'],
+            'item' => null,
+        ], 'landing/layout');
+
+        return;
+    }
+
+    $status = $item['status'] ?? null;
+
+    View::render('landing/aspirasi-detail', [
+        'title' => (string) ($item['judul'] ?? 'Aspirasi'),
+        'active' => 'terbit',
+        'appBar' => ['title' => 'Detail Aspirasi', 'back' => '/aspirasi-terbit'],
+        'item' => [
+            'kode' => (string) ($item['kode'] ?? ''),
+            'kategori' => LABEL_KATEGORI[kategoriOf($item)] ?? ucfirst(kategoriOf($item)),
+            'judul' => (string) ($item['judul'] ?? ''),
+            'isi' => (string) ($item['isi'] ?? ''),
+            'nama' => trim((string) ($item['nama'] ?? '')) !== '' ? (string) $item['nama'] : 'Anonim',
+            'status' => $status['nama'] ?? '',
+            'warna' => $status['warna'] ?? '#191814',
+            'catatan_publik' => (string) ($item['catatan_publik'] ?? ''),
+            'tanggal' => tanggalSingkat((string) ($item['released_at'] ?? $item['created_at'] ?? '')),
+        ],
     ], 'landing/layout');
 });
 

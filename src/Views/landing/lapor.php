@@ -126,15 +126,18 @@ $tampilNama = (bool) ($old['tampilNama'] ?? false);
             </div>
 
             <div class="side-card">
-                <span class="side-label">DUA KATEGORI</span>
+                <span class="side-label">TIGA KATEGORI</span>
+                <?php
+                $deskripsiKategori = [
+                    'Saran' => 'Usulan konkret untuk perbaikan.',
+                    'Harapan' => 'Keinginan untuk kondisi sekolah ke depan.',
+                    'Kritik' => 'Hal yang dinilai kurang dan perlu diperbaiki. Dibaca pengurus OSIS, tidak tampil di halaman publik.',
+                ];
+                ?>
                 <?php foreach (KATEGORI_PUBLIK as $label): ?>
                     <div class="side-block">
                         <strong><?= e($label) ?></strong>
-                        <small>
-                            <?= $label === 'Saran'
-                                ? 'Usulan konkret untuk perbaikan.'
-                                : 'Keinginan untuk kondisi sekolah ke depan.' ?>
-                        </small>
+                        <small><?= e($deskripsiKategori[$label] ?? '') ?></small>
                     </div>
                 <?php endforeach; ?>
             </div>

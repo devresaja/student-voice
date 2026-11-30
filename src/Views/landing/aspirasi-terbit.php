@@ -24,7 +24,7 @@ $filters = ['semua' => 'Semua', 'saran' => 'Saran', 'harapan' => 'Harapan'];
 
     <div class="pub-grid">
         <?php foreach ($items as $item): ?>
-            <article class="pub-card">
+            <a class="pub-card" href="/aspirasi-terbit/<?= e(urlencode($item['kode'])) ?>">
                 <div class="pub-top">
                     <span class="pub-no"><?= e($item['nomor']) ?></span>
                     <?php if ($item['kategori'] !== ''): ?>
@@ -35,6 +35,7 @@ $filters = ['semua' => 'Semua', 'saran' => 'Saran', 'harapan' => 'Harapan'];
                 <h2 class="pub-title"><?= e($item['judul']) ?></h2>
 
                 <span class="pub-date">Dikirim <?= e($item['tanggal']) ?></span>
+                <span class="pub-kode"><?= e($item['kode']) ?></span>
 
                 <div class="pub-bottom">
                     <?php if ($item['status'] !== ''): ?>
@@ -42,7 +43,9 @@ $filters = ['semua' => 'Semua', 'saran' => 'Saran', 'harapan' => 'Harapan'];
                     <?php endif; ?>
                     <span class="pub-name"><?= e($item['nama']) ?></span>
                 </div>
-            </article>
+
+                <span class="pub-more">LIHAT DETAIL &rarr;</span>
+            </a>
         <?php endforeach; ?>
     </div>
 

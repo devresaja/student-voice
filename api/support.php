@@ -76,7 +76,7 @@ function api_track_payload(array $row, array $history): array
 {
     $status = api_status_payload($row);
 
-    return [
+    $payload = [
         'kode' => $row['kode'],
         'kategori' => $row['kategori'],
         'judul' => $row['judul'],
@@ -87,14 +87,24 @@ function api_track_payload(array $row, array $history): array
         ],
         'catatan_publik' => $row['catatan_publik'],
         'created_at' => $row['created_at'],
-        'riwayat' => array_map(
-            static fn (array $log): array => [
-                'aksi' => $log['aksi'],
-                'created_at' => $log['created_at'],
-            ],
-            $history
-        ),
     ];
+
+    // Isi aspirasi hanya publik setelah item dirilis.
+    if ($row['tahap'] === 'rilis') {
+        $payload['isi'] = $row['isi'];
+        $payload['nama'] = (int) $row['tampil_nama'] === 1 ? $row['nama'] : null;
+        $payload['released_at'] = $row['released_at'];
+    }
+
+    $payload['riwayat'] = array_map(
+        static fn (array $log): array => [
+            'aksi' => $log['aksi'],
+            'created_at' => $log['created_at'],
+        ],
+        $history
+    );
+
+    return $payload;
 }
 
 function api_log_payload(array $logs): array

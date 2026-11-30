@@ -70,7 +70,7 @@
 
         <div class="note-dark trans-note">
             <span class="note-dark-label">CATATAN PERIODE</span>
-            <p>Angka dihitung dari aspirasi yang sudah terbit. Aspirasi yang disembunyikan atau ditandai internal tidak ikut dihitung.</p>
+            <p>Angka dihitung dari aspirasi yang sudah terbit. Aspirasi yang belum terbit masih diolah OSIS.</p>
         </div>
     </div>
 
