@@ -2,6 +2,16 @@
 
 declare(strict_types=1);
 
+// `php -S ... api/index.php` memakai file ini sebagai router; biarkan server
+// menyajikan aset apa adanya supaya tidak ikut masuk ke router.
+if (PHP_SAPI === 'cli-server') {
+    $asset = __DIR__ . (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
+
+    if ($asset !== __DIR__ . '/' && is_file($asset)) {
+        return false;
+    }
+}
+
 require __DIR__ . '/../src/bootstrap.php';
 
 use App\Core\Auth;

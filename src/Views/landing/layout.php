@@ -21,6 +21,9 @@ $nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Student Voice — ruang aspirasi warga SMK MedikaCom. Sampaikan saran dan harapan, lalu lacak dengan satu kode.">
     <title><?= e($title) ?> — Student Voice</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
