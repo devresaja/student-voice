@@ -31,6 +31,13 @@ final class ApiClient
 
     private static function request(string $method, string $url, ?array $body = null): array
     {
+        $sessionId = session_id();
+
+        // Lepas kunci sesi supaya API bisa membuka sesi yang sama tanpa menunggu.
+        if ($sessionId !== '') {
+            session_write_close();
+        }
+
         $ch = curl_init($url);
 
         $headers = ['Accept: application/json'];
@@ -53,6 +60,10 @@ final class ApiClient
         curl_close($ch);
 
         $decoded = is_string($raw) ? json_decode($raw, true) : null;
+
+        if ($sessionId !== '') {
+            session_start();
+        }
 
         if (!is_array($decoded)) {
             return ['ok' => false, 'status' => $status, 'error' => 'API tidak merespons.'];

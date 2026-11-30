@@ -9,8 +9,6 @@ require BASE_PATH . '/src/Support/helpers.php';
 
 App\Support\Env::load(BASE_PATH . '/.env');
 
-require BASE_PATH . '/src/Support/helpers.php';
-
 date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 
 spl_autoload_register(static function (string $class): void {
