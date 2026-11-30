@@ -21,6 +21,11 @@ use App\Core\Router;
 use App\Core\View;
 use App\Support\ApiClient;
 
+if (!RateLimit::hit('http.landing', 200, 60)) {
+    http_response_code(429);
+    exit('Terlalu banyak permintaan. Coba lagi sebentar.');
+}
+
 const KATEGORI_PUBLIK = ['saran' => 'Saran', 'harapan' => 'Harapan', 'kritik' => 'Kritik'];
 const LABEL_KATEGORI = ['saran' => 'Saran', 'harapan' => 'Harapan', 'kritik' => 'Kritik'];
 const BULAN = [

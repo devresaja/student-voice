@@ -73,5 +73,6 @@ $nav = [
         <span>DIPERBARUI <?= e(strtoupper(diperbarui())) ?></span>
     </div>
 </footer>
+<script src="/assets/app.js" defer></script>
 </body>
 </html>

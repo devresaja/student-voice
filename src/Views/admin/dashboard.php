@@ -31,7 +31,7 @@ $stats = [
             <?php if ($value === null): ?>
                 <strong class="stat-value is-empty">—</strong>
             <?php else: ?>
-                <strong class="stat-value <?= $isAccent ? 'accent' : '' ?>"><?= e($value) ?></strong>
+                <strong class="stat-value <?= $isAccent ? 'accent' : '' ?>" data-count="<?= (int) $value ?>"><?= e($value) ?></strong>
             <?php endif; ?>
             <span class="stat-note"><?= e($note) ?></span>
         </div>

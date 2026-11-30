@@ -1,115 +1,54 @@
-(function () {
-    'use strict';
-
-    document.querySelectorAll('dialog').forEach(function (dialog) {
-        dialog.addEventListener('click', function (event) {
-            if (event.target === dialog) {
-                dialog.close();
-            }
-        });
-    });
-
-    document.querySelectorAll('dialog [data-dialog-close]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var dialog = button.closest('dialog');
-
-            if (dialog) {
-                dialog.close();
-            }
-        });
-    });
-
-    var deleteDialog = document.getElementById('dialog-hapus');
-
-    if (deleteDialog) {
-        document.querySelectorAll('[data-delete-open]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var form = deleteDialog.querySelector('form');
-                var title = deleteDialog.querySelector('[data-delete-title]');
-
-                form.action = button.getAttribute('data-action');
-
-                if (title) {
-                    title.textContent = button.getAttribute('data-title') || '';
-                }
-
-                deleteDialog.showModal();
-            });
-        });
+(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+        return;
     }
 
-    var releaseDialog = document.getElementById('dialog-rilis');
+    const revealSelectors = [
+        '.hero-copy',
+        '.hero-stats',
+        '.metric-primary',
+        '.stat-row .stat',
+        '.list .item',
+        '.page-head',
+        '.stat-cell',
+        '.card',
+        '.panel',
+        '.filters',
+        '.metric',
+    ];
 
-    if (releaseDialog) {
-        document.querySelectorAll('[data-release-open]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var form = releaseDialog.querySelector('form');
-                var title = releaseDialog.querySelector('[data-release-title]');
-
-                form.action = button.getAttribute('data-action');
-
-                if (title) {
-                    title.textContent = button.getAttribute('data-title') || '';
-                }
-
-                releaseDialog.showModal();
-            });
-        });
-    }
-
-    document.querySelectorAll('[data-dialog-open]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var dialog = document.getElementById(button.getAttribute('data-dialog-open'));
-
-            if (dialog) {
-                dialog.showModal();
-            }
-        });
+    const targets = [];
+    revealSelectors.forEach((selector) => {
+        document.querySelectorAll(selector).forEach((el) => targets.push(el));
     });
 
-    document.querySelectorAll('[data-autosubmit]').forEach(function (input) {
-        input.addEventListener('change', function () {
-            if (input.form) {
-                input.form.submit();
-            }
-        });
+    targets.forEach((el, index) => {
+        el.classList.add('sv-reveal');
+        el.style.animationDelay = `${Math.min(index, 8) * 45}ms`;
     });
 
-    document.querySelectorAll('[data-uppercase]').forEach(function (input) {
-        input.addEventListener('input', function () {
-            input.value = input.value.toUpperCase();
-        });
-    });
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-    document.querySelectorAll('[data-color-sync]').forEach(function (picker) {
-        var target = document.getElementById(picker.getAttribute('data-color-sync'));
-
-        if (!target) {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = Number(el.getAttribute('data-count'));
+        if (!Number.isFinite(target) || target <= 0) {
             return;
         }
 
-        picker.addEventListener('input', function () {
-            target.value = picker.value.toUpperCase();
-        });
+        const duration = 720;
+        const start = performance.now();
+        el.textContent = '0';
 
-        target.addEventListener('input', function () {
-            if (/^#[0-9a-fA-F]{6}$/.test(target.value)) {
-                picker.value = target.value;
+        const tick = (now) => {
+            const progress = Math.min(1, (now - start) / duration);
+            el.textContent = String(Math.round(target * easeOut(progress)));
+
+            if (progress < 1) {
+                requestAnimationFrame(tick);
             }
-        });
+        };
+
+        requestAnimationFrame(tick);
     });
-
-    document.querySelectorAll('.switch input[type="checkbox"]').forEach(function (input) {
-        var text = input.parentElement.querySelector('.switch-text');
-        var on = input.getAttribute('data-switch-on');
-        var off = input.getAttribute('data-switch-off');
-
-        if (!text || !on || !off) {
-            return;
-        }
-
-        input.addEventListener('change', function () {
-            text.textContent = input.checked ? on : off;
-        });
-    });
-}());
+})();

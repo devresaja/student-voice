@@ -6,15 +6,13 @@ namespace App\Core;
 
 final class Auth
 {
+    public const MAX_ATTEMPTS = 5;
+    public const LOCK_MINUTES = 60;
+
     private static ?array $user = null;
 
     /** @var callable|null */
     private static $deniedHandler = null;
-
-    public static function onDenied(?callable $handler): void
-    {
-        self::$deniedHandler = $handler;
-    }
 
     public static function user(): ?array
     {
@@ -49,28 +47,56 @@ final class Auth
         return $user;
     }
 
-    public static function attempt(string $username, string $password): bool
+    /**
+     * @return string 'ok' | 'invalid' | 'locked'
+     */
+    public static function attempt(string $username, string $password): string
     {
         $user = Database::first(
-            'SELECT id, password_hash, aktif FROM users WHERE username = ?',
+            'SELECT id, password_hash, aktif, failed_attempts, locked_until FROM users WHERE username = ?',
             [$username]
         );
 
         if ($user === null || (int) $user['aktif'] !== 1) {
-            return false;
+            return 'invalid';
+        }
+
+        if ($user['locked_until'] !== null && strtotime((string) $user['locked_until']) > time()) {
+            return 'locked';
         }
 
         if (!password_verify($password, $user['password_hash'])) {
-            return false;
+            self::registerFailure($user);
+
+            return 'invalid';
         }
 
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
         self::$user = null;
 
-        Database::execute('UPDATE users SET last_login_at = NOW() WHERE id = ?', [$user['id']]);
+        Database::execute(
+            'UPDATE users SET last_login_at = NOW(), failed_attempts = 0, locked_until = NULL WHERE id = ?',
+            [$user['id']]
+        );
 
-        return true;
+        return 'ok';
+    }
+
+    private static function registerFailure(array $user): void
+    {
+        $attempts = (int) $user['failed_attempts'] + 1;
+
+        if ($attempts >= self::MAX_ATTEMPTS) {
+            Database::execute(
+                'UPDATE users SET failed_attempts = 0, locked_until = DATE_ADD(NOW(), INTERVAL ? MINUTE) WHERE id = ?',
+                [self::LOCK_MINUTES, $user['id']]
+            );
+
+            return;
+        }
+
+        Database::execute('UPDATE users SET failed_attempts = ? WHERE id = ?', [$attempts, $user['id']]);
     }
 
     public static function logout(): void
@@ -84,6 +110,11 @@ final class Auth
         $user = self::user();
 
         return $user !== null && in_array($permission, $user['permissions'], true);
+    }
+
+    public static function onDenied(callable $handler): void
+    {
+        self::$deniedHandler = $handler;
     }
 
     public static function require(string $permission): void

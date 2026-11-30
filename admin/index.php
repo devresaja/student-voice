@@ -35,12 +35,19 @@ $router->get('/login', function (): void {
 $router->post('/login', function (): void {
     Csrf::verify();
 
-    if (!RateLimit::hit('login', 5, 300)) {
+    if (!RateLimit::hit('login', 20, 300)) {
         http_response_code(429);
-        exit('Terlalu banyak percobaan. Coba lagi dalam 5 menit.');
+        exit('Terlalu banyak percobaan dari jaringan ini. Coba lagi dalam 5 menit.');
     }
 
-    if (!Auth::attempt(Request::string('username'), Request::string('password'))) {
+    $result = Auth::attempt(Request::string('username'), Request::string('password'));
+
+    if ($result === 'locked') {
+        flash('error', 'Akun ini terkunci sementara karena salah password berulang. Coba lagi dalam 60 menit.');
+        Request::redirect('/login');
+    }
+
+    if ($result !== 'ok') {
         flash('error', 'Username atau password salah.');
         Request::redirect('/login');
     }

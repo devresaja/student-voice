@@ -11,8 +11,8 @@ use App\Models\ActivityLog;
 use App\Models\Aspiration;
 
 $router->post('/v1/aspirations', api_route(static function (): void {
-    if (!RateLimit::hit('aspiration.submit', 3, 3600)) {
-        throw new ApiException('Batas 3 kiriman per jam tercapai. Coba lagi nanti.', 429);
+    if (!RateLimit::hit('aspiration.submit', 60, 3600)) {
+        throw new ApiException('Batas kiriman per jam tercapai. Coba lagi nanti.', 429);
     }
 
     $body = Request::json();

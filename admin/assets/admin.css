@@ -1658,3 +1658,25 @@ button {
         color: var(--mute);
     }
 }
+
+/* --- gerak: seragam di seluruh halaman --- */
+@keyframes sv-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.sv-reveal {
+    animation: sv-fade-up 520ms cubic-bezier(.2, .7, .3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sv-reveal {
+        animation: none;
+    }
+}

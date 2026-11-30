@@ -10,15 +10,21 @@ use App\Core\RateLimit;
 use App\Core\Request;
 
 $router->post('/v1/auth/login', api_route(static function (): void {
-    if (!RateLimit::hit('auth.login', 5, 300)) {
-        throw new ApiException('Terlalu banyak percobaan masuk. Coba lagi dalam 5 menit.', 429);
+    if (!RateLimit::hit('auth.login', 20, 300)) {
+        throw new ApiException('Terlalu banyak percobaan masuk dari jaringan ini. Coba lagi dalam 5 menit.', 429);
     }
 
     $body = Request::json();
     $username = Input::requiredString($body, 'username', 'Username', 50);
     $password = Input::requiredString($body, 'password', 'Password');
 
-    if (!Auth::attempt($username, $password)) {
+    $result = Auth::attempt($username, $password);
+
+    if ($result === 'locked') {
+        throw new ApiException('Akun ini terkunci sementara karena salah password berulang. Coba lagi dalam 60 menit.', 423);
+    }
+
+    if ($result !== 'ok') {
         throw new ApiException('Username atau password salah.', 401);
     }
 

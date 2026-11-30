@@ -19,7 +19,7 @@
     <div class="hero-stats">
         <div class="metric-primary">
             <span class="eyebrow"><i></i> ASPIRASI TERBIT</span>
-            <strong><?= e($stats['terbit']) ?></strong>
+            <strong data-count="<?= (int) $stats['terbit'] ?>"><?= e($stats['terbit']) ?></strong>
             <span class="metric-label">TERBIT</span>
             <span class="metric-note">dari aspirasi yang sudah dipilih OSIS</span>
         </div>
@@ -28,11 +28,11 @@
 
         <div class="stat-row">
             <div class="stat">
-                <strong class="green"><?= e($stats['selesai']) ?></strong>
+                <strong class="green" data-count="<?= (int) $stats['selesai'] ?>"><?= e($stats['selesai']) ?></strong>
                 <span>SELESAI</span>
             </div>
             <div class="stat">
-                <strong class="accent"><?= e($stats['persen_selesai']) ?></strong>
+                <strong class="accent" data-count="<?= (int) $stats['persen_selesai'] ?>"><?= e($stats['persen_selesai']) ?></strong>
                 <span>% SELESAI</span>
             </div>
         </div>
