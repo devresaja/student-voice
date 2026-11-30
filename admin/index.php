@@ -6,11 +6,11 @@ require __DIR__ . '/../src/bootstrap.php';
 
 use App\Core\Auth;
 use App\Core\Csrf;
-use App\Core\Database;
 use App\Core\RateLimit;
 use App\Core\Request;
 use App\Core\Router;
 use App\Core\View;
+use App\Support\ApiClient;
 
 $router = new Router();
 
@@ -40,22 +40,18 @@ $router->get('/logout', function (): void {
 });
 
 $router->get('/', function (): void {
-    if (Auth::user() === null) {
+    $user = Auth::user();
+
+    if ($user === null) {
         Request::redirect('/login');
     }
 
-    $counts = Database::first(
-        "SELECT
-            SUM(tahap = 'masuk') AS masuk,
-            SUM(tahap = 'draft') AS draft,
-            SUM(tahap = 'rilis') AS rilis
-         FROM aspirations WHERE deleted_at IS NULL"
-    );
+    $counts = ApiClient::get('/admin/summary')['data'] ?? [];
 
     View::render('admin/dashboard', [
         'title' => 'Dashboard',
         'active' => 'dashboard',
-        'user' => Auth::user(),
+        'user' => $user,
         'counts' => $counts,
     ], 'admin/layout');
 });
