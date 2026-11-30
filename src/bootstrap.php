@@ -7,6 +7,8 @@ define('BASE_PATH', dirname(__DIR__));
 require BASE_PATH . '/src/Support/Env.php';
 App\Support\Env::load(BASE_PATH . '/.env');
 
+require BASE_PATH . '/src/Support/helpers.php';
+
 date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 
 spl_autoload_register(static function (string $class): void {
@@ -20,8 +22,6 @@ spl_autoload_register(static function (string $class): void {
         require $path;
     }
 });
-
-require BASE_PATH . '/src/Support/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
