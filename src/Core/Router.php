@@ -9,6 +9,14 @@ final class Router
     /** @var array<int, array{method:string, pattern:string, handler:callable}> */
     private array $routes = [];
 
+    /** @var callable|null */
+    private $fallback = null;
+
+    public function fallback(callable $handler): void
+    {
+        $this->fallback = $handler;
+    }
+
     public function get(string $path, callable $handler): void
     {
         $this->add('GET', $path, $handler);
@@ -53,6 +61,10 @@ final class Router
 
                 return;
             }
+        }
+
+        if ($this->fallback !== null) {
+            ($this->fallback)();
         }
 
         http_response_code(404);

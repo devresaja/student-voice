@@ -8,6 +8,14 @@ final class Auth
 {
     private static ?array $user = null;
 
+    /** @var callable|null */
+    private static $deniedHandler = null;
+
+    public static function onDenied(?callable $handler): void
+    {
+        self::$deniedHandler = $handler;
+    }
+
     public static function user(): ?array
     {
         if (self::$user !== null) {
@@ -80,9 +88,15 @@ final class Auth
 
     public static function require(string $permission): void
     {
-        if (!self::can($permission)) {
-            http_response_code(403);
-            exit('Akses ditolak.');
+        if (self::can($permission)) {
+            return;
         }
+
+        if (self::$deniedHandler !== null) {
+            (self::$deniedHandler)($permission);
+        }
+
+        http_response_code(403);
+        exit('Akses ditolak.');
     }
 }

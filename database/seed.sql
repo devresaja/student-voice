@@ -8,9 +8,9 @@ INSERT INTO status_master (nama, warna, kategori_sistem, urutan, aktif) VALUES
     ('Dihentikan',       '#B3261E', 'dihentikan', 4, 1);
 
 INSERT INTO users (nama, username, password_hash, label_role, aktif) VALUES
-    ('Salsabila Rahma', 'ketua.osis',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Ketua', 1),
-    ('Dwi Ramadhan',    'wakil.osis',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Wakil', 1),
-    ('Ahmad Naufal',    'admin.osis',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 1);
+    ('Salsabila Rahma', 'ketua.osis',  '$2y$10$4uXHYT./1wdd8J4Q8S4q6O5fZ6GKEg6rLc8CqwJla45bq9YqCO1S.', 'Ketua', 1),
+    ('Dwi Ramadhan',    'wakil.osis',  '$2y$10$4uXHYT./1wdd8J4Q8S4q6O5fZ6GKEg6rLc8CqwJla45bq9YqCO1S.', 'Wakil', 1),
+    ('Ahmad Naufal',    'admin.osis',  '$2y$10$4uXHYT./1wdd8J4Q8S4q6O5fZ6GKEg6rLc8CqwJla45bq9YqCO1S.', 'Admin', 1);
 
 INSERT INTO user_permissions (user_id, permission)
 SELECT u.id, p.permission FROM users u
