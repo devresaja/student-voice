@@ -41,3 +41,10 @@ if (env('APP_DEBUG', 'false') === 'true') {
 } else {
     ini_set('display_errors', '0');
 }
+
+if (PHP_SAPI !== 'cli') {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: same-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+}
