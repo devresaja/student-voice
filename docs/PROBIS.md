@@ -1,4 +1,4 @@
-# SUARA SISWA — Proses Bisnis (Probis) v3
+# STUDENT VOICE — Proses Bisnis (Probis) v3
 
 Revisi setelah klarifikasi alur. Fokus: **aspirasi**. UI & stack nanti.
 
