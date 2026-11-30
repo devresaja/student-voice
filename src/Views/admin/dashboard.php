@@ -41,7 +41,9 @@ $stats = [
 <section class="section">
     <div class="section-head">
         <h2>Perlu ditinjau</h2>
-        <a class="section-link" href="/masuk">BUKA TAB MASUK &rarr;</a>
+        <?php if (can('lihat.masuk')): ?>
+            <a class="section-link" href="/masuk">BUKA TAB MASUK &rarr;</a>
+        <?php endif; ?>
     </div>
 
     <?php if ($perlu === []): ?>
