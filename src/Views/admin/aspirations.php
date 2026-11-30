@@ -292,13 +292,14 @@ $canToggle = $tahap === 'rilis' && can('toggle.publik');
                     type="text"
                     name="kode_konfirmasi"
                     inputmode="latin"
-                    maxlength="6"
+                    maxlength="9"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="······"
+                    placeholder="XXXX-XXXX"
                     data-uppercase
                     required
                 >
+                <span class="field-help">Kode hanya berlaku 10 menit.</span>
             </label>
 
             <div class="dialog-actions">

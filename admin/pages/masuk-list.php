@@ -16,6 +16,18 @@ $response = ApiClient::get('/admin/aspirations', array_filter([
     'kategori' => $kategori,
 ]));
 
+$apiError = api_ok($response) ? null : api_error($response);
+$trashCode = null;
+
+if (can('hapus.semua')) {
+    $trashError = null;
+    $trashCode = admin_trash_code('masuk', $trashError);
+
+    if ($apiError === null && $trashError !== null) {
+        $apiError = $trashError;
+    }
+}
+
 admin_view('aspirations', [
     'title' => 'Masuk',
     'active' => 'masuk',
@@ -24,7 +36,7 @@ admin_view('aspirations', [
     'total' => api_total($response),
     'q' => $q,
     'kategori' => $kategori,
-    'trashCode' => can('hapus.semua') ? admin_trash_code('masuk') : null,
+    'trashCode' => $trashCode,
     'statuses' => [],
-    'apiError' => api_ok($response) ? null : api_error($response),
+    'apiError' => $apiError,
 ]);

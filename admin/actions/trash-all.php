@@ -16,16 +16,16 @@ if (!in_array($tahap, ['masuk', 'draft'], true)) {
     Request::redirect('/masuk');
 }
 
-$typed = Request::string('kode_konfirmasi');
+$typed = strtoupper(Request::string('kode_konfirmasi'));
 
-if (!admin_trash_check($tahap, $typed)) {
-    flash('error', 'Kode konfirmasi salah. Tidak ada item yang dihapus.');
+if ($typed === '') {
+    flash('error', 'Ketik kode konfirmasi sebelum menghapus semua item.');
     Request::redirect('/' . $tahap);
 }
 
 $response = ApiClient::post('/admin/aspirations/trash-all', [
     'tahap' => $tahap,
-    'kode_konfirmasi' => strtoupper($typed),
+    'kode_konfirmasi' => $typed,
 ]);
 
 admin_respond($response, '/' . $tahap, 'Semua item di tab ' . $tahap . ' sudah dihapus.');

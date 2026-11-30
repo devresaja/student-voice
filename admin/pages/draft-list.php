@@ -30,6 +30,17 @@ if ($apiError === null && $statusesResponse !== null && !api_ok($statusesRespons
     $apiError = api_error($statusesResponse);
 }
 
+$trashCode = null;
+
+if (can('hapus.semua')) {
+    $trashError = null;
+    $trashCode = admin_trash_code('draft', $trashError);
+
+    if ($apiError === null && $trashError !== null) {
+        $apiError = $trashError;
+    }
+}
+
 admin_view('aspirations', [
     'title' => 'Draft',
     'active' => 'draft',
@@ -38,7 +49,7 @@ admin_view('aspirations', [
     'total' => api_total($response),
     'q' => $q,
     'kategori' => $kategori,
-    'trashCode' => can('hapus.semua') ? admin_trash_code('draft') : null,
+    'trashCode' => $trashCode,
     'statuses' => $statuses,
     'apiError' => $apiError,
 ]);
