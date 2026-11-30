@@ -16,7 +16,7 @@ Mutasi memakai `POST`. Autentikasi admin memakai session cookie (`sv_session`), 
 ### `POST /aspirations`
 Body JSON: `kategori` (saran|harapan), `judul`, `isi`, `nama?`, `kelas?`, `tampil_nama` (bool).
 
-Kategori `kritik` ditolak di endpoint ini. Rate limit 3 kiriman per IP per jam.
+Semua kategori diterima, termasuk `kritik`. Rate limit 3 kiriman per IP per jam.
 
 Respons: `{ "kode": "SV-7K2M-9QX4" }`
 
@@ -30,7 +30,7 @@ Respons:
   "created_at": "...", "riwayat": [{ "aksi": "...", "created_at": "..." }]
 }
 ```
-Tidak pernah memuat `catatan_internal`, `nama`, `kelas`, atau `aspiration_logs.user_nama`.
+Berlaku untuk semua kategori, termasuk kritik. Tidak pernah memuat `catatan_internal`, `nama`, `kelas`, atau `aspiration_logs.user_nama`.
 
 ### `GET /public/aspirations?kategori=&page=`
 Hanya `tahap=rilis` dan `tampil_publik=1`. Kategori `kritik` selalu dikecualikan.
