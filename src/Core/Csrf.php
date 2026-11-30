@@ -18,8 +18,9 @@ final class Csrf
     public static function verify(): void
     {
         $token = $_POST['_token'] ?? '';
+        $expected = $_SESSION['_csrf'] ?? '';
 
-        if (!is_string($token) || !hash_equals($_SESSION['_csrf'] ?? '', $token)) {
+        if ($expected === '' || !is_string($token) || $token === '' || !hash_equals($expected, $token)) {
             http_response_code(419);
             exit('Sesi kedaluwarsa. Muat ulang halaman.');
         }
