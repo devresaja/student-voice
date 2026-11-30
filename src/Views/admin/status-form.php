@@ -10,7 +10,7 @@ $name = admin_old('nama', (string) ($target['nama'] ?? ''));
 $color = admin_old('warna', (string) ($target['warna'] ?? '#191814'));
 $category = admin_old('kategori_sistem', (string) ($target['kategori_sistem'] ?? 'berjalan'));
 $order = admin_old('urutan', (string) (int) ($target['urutan'] ?? 0));
-$aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : isset($_SESSION['old']['aktif']);
+$aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : !empty($_SESSION['old']['aktif']);
 $color = admin_color($color);
 ?>
 <header class="page-head">

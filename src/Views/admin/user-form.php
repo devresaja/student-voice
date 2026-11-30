@@ -13,7 +13,7 @@ $currentPermissions = admin_user_permissions($target);
 $name = admin_old('nama', (string) ($target['nama'] ?? ''));
 $username = admin_old('username', (string) ($target['username'] ?? ''));
 $role = admin_old('label_role', (string) ($target['label_role'] ?? 'Admin'));
-$aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : isset($_SESSION['old']['aktif']);
+$aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : !empty($_SESSION['old']['aktif']);
 ?>
 <header class="page-head">
     <div>
