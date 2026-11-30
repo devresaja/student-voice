@@ -189,6 +189,7 @@ $canToggle = $tahap === 'rilis' && can('toggle.publik');
                         <?php if ($canToggle): ?>
                             <form method="post" action="<?= e($detailUrl) ?>/tampil">
                                 <?= csrf_field() ?>
+                                <input type="hidden" name="redirect" value="/rilis">
                                 <label class="switch">
                                     <input
                                         type="checkbox"

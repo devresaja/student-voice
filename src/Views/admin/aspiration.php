@@ -303,6 +303,7 @@ if ($currentStatusId > 0) {
                 <?php if (can('toggle.publik')): ?>
                     <form method="post" action="/rilis/<?= e($id) ?>/tampil">
                         <?= csrf_field() ?>
+                        <input type="hidden" name="redirect" value="/rilis/<?= e($id) ?>">
                         <label class="switch">
                             <input type="checkbox" name="tampil_publik" value="1" <?= $isPublic ? 'checked' : '' ?> data-autosubmit>
                             <span class="switch-track"><span class="switch-knob"></span></span>
