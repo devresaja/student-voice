@@ -5,6 +5,8 @@ declare(strict_types=1);
 define('BASE_PATH', dirname(__DIR__));
 
 require BASE_PATH . '/src/Support/Env.php';
+require BASE_PATH . '/src/Support/helpers.php';
+
 App\Support\Env::load(BASE_PATH . '/.env');
 
 require BASE_PATH . '/src/Support/helpers.php';
