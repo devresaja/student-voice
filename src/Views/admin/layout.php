@@ -74,6 +74,7 @@ if (can('kelola.master') || can('ubah.status')) {
             </form>
         </nav>
     </details>
+</header>
 
 <div class="shell">
     <aside class="sidebar">
