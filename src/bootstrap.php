@@ -37,9 +37,13 @@ if (session_status() === PHP_SESSION_NONE) {
 
 if (env('APP_DEBUG', 'false') === 'true') {
     ini_set('display_errors', '1');
+    ini_set('log_errors', '1');
+    ini_set('error_log', BASE_PATH . '/storage/logs/php-error.log');
     error_reporting(E_ALL);
 } else {
     ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', BASE_PATH . '/storage/logs/php-error.log');
 }
 
 if (PHP_SAPI !== 'cli') {

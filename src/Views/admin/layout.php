@@ -137,7 +137,6 @@ if (can('kelola.master') || can('ubah.status')) {
     </main>
 </div>
 
-<script src="/assets/admin.js"></script>
 <script src="/assets/admin.js" defer></script>
 </body>
 </html>
