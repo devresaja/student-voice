@@ -144,7 +144,9 @@ $canToggle = $tahap === 'rilis' && can('toggle.publik');
                         <a class="btn btn-outline btn-sm" href="<?= e($detailUrl) ?>">DETAIL</a>
 
                         <?php if ($canMoveDraft): ?>
-                            <form method="post" action="<?= e($detailUrl) ?>/draft">
+                            <form method="post" action="<?= e($detailUrl) ?>/draft"
+                              data-confirm="Pindahkan aspirasi ini ke daftar Draft? Setelah dipindah, tombol ini hilang dan item masuk antrean kerja internal."
+                              data-confirm-label="YA, PINDAHKAN">
                                 <?= csrf_field() ?>
                                 <button class="btn btn-solid btn-sm" type="submit">KE DRAFT</button>
                             </form>
