@@ -326,6 +326,10 @@ $router->post('/v1/admin/users', api_route(static function () use ($adminValidat
         throw new ApiException('Password minimal 8 karakter.', 422);
     }
 
+    if ($labelRole === 'Ketua') {
+        $permissions = User::PERMISSIONS;
+    }
+
     $id = User::create([
         'nama' => $nama,
         'username' => $username,
@@ -349,6 +353,12 @@ $router->post('/v1/admin/users/{id}', api_route(static function (string $id) use
 
     $current = Auth::user();
     $isSelf = (int) $current['id'] === $targetId;
+    $actorRole = (string) ($current['label_role'] ?? '');
+    $targetRole = (string) ($target['label_role'] ?? '');
+
+    if ($actorRole === 'Wakil' && $targetRole === 'Ketua') {
+        throw new ApiException('Wakil tidak bisa mengubah akun Ketua.', 403);
+    }
     $body = Request::json();
     $fields = [];
 
@@ -406,6 +416,10 @@ $router->post('/v1/admin/users/{id}', api_route(static function (string $id) use
             throw new ApiException('Tidak bisa mengubah izin sendiri.', 422);
         }
 
+        if ($targetRole === 'Ketua') {
+            throw new ApiException('Izin Ketua selalu penuh dan tidak bisa diubah.', 422);
+        }
+
         $permissions = $adminValidatePermissions(Input::stringList($body, 'permissions') ?? []);
     }
 
@@ -427,6 +441,10 @@ $router->post('/v1/admin/users/{id}', api_route(static function (string $id) use
 
     if ($fields === [] && $permissions === null) {
         throw new ApiException('Tidak ada perubahan.', 422);
+    }
+
+    if (($fields['label_role'] ?? $targetRole) === 'Ketua') {
+        $permissions = User::PERMISSIONS;
     }
 
     User::update($targetId, $fields, $permissions);

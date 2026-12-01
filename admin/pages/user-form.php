@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Request;
 use App\Support\ApiClient;
 
 $isCreate = !isset($id);
@@ -40,13 +41,21 @@ if (!$isCreate) {
         admin_not_found('Pengguna ini tidak ada.');
         return;
     }
+
+    $actorRole = (string) (current_user()['label_role'] ?? '');
+    $isKetuaTarget = (string) ($target['label_role'] ?? '') === 'Ketua';
+
+    if ($actorRole === 'Wakil' && $isKetuaTarget) {
+        flash('error', 'Wakil tidak bisa mengubah akun Ketua.');
+        Request::redirect('/pengguna');
+    }
 }
 
 admin_view('user-form', [
     'title' => $isCreate ? 'Tambah pengguna' : 'Ubah pengguna',
     'active' => 'pengguna',
     'isCreate' => $isCreate,
-    'readOnly' => !can('kelola.user'),
+    'readOnly' => !can('kelola.user') || (!$isCreate && (string) ($target['label_role'] ?? '') === 'Ketua' && !admin_is_self($target)),
     'target' => $target,
     'isSelf' => !$isCreate && admin_is_self($target),
     'apiError' => $apiError,

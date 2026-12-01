@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Request;
 use App\Support\ApiClient;
 
 admin_guard('lihat.masuk');
@@ -21,6 +22,10 @@ $item = api_one($response);
 if ($item === null) {
     admin_not_found('Aspirasi ini tidak ada atau sudah dihapus.');
     return;
+}
+
+if (($item['tahap'] ?? '') !== 'masuk') {
+    Request::redirect('/' . ($item['tahap'] === 'rilis' ? 'rilis' : 'draft') . '/' . $id);
 }
 
 admin_view('aspiration', [

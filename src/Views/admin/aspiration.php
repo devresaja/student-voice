@@ -73,7 +73,7 @@ if ($currentStatusId > 0) {
 
     <div class="head-actions">
         <?php if ($mode === 'masuk' && can('pindah.draft')): ?>
-            <form method="post" action="/masuk/<?= e($id) ?>/draft">
+            <form method="post" action="/masuk/<?= e($id) ?>/draft" data-confirm="Pindahkan aspirasi ini ke daftar Draft? Setelah dipindah, tombol ini hilang dan item masuk antrean kerja internal." data-confirm-label="YA, PINDAHKAN">
                 <?= csrf_field() ?>
                 <button class="btn btn-solid" type="submit">PINDAHKAN KE DRAFT</button>
             </form>
@@ -245,7 +245,7 @@ if ($currentStatusId > 0) {
                 </p>
 
                 <?php if (can('pindah.draft')): ?>
-                    <form method="post" action="/masuk/<?= e($id) ?>/draft">
+                    <form method="post" action="/masuk/<?= e($id) ?>/draft" data-confirm="Pindahkan aspirasi ini ke daftar Draft? Setelah dipindah, tombol ini hilang dan item masuk antrean kerja internal." data-confirm-label="YA, PINDAHKAN">
                         <?= csrf_field() ?>
                         <button class="btn btn-solid btn-block" type="submit">PINDAHKAN KE DRAFT</button>
                     </form>
@@ -271,7 +271,7 @@ if ($currentStatusId > 0) {
                         <?php endif; ?>
                     </p>
                 <?php else: ?>
-                    <form class="form" method="post" action="/draft/<?= e($id) ?>/rilis">
+                    <form class="form" method="post" action="/draft/<?= e($id) ?>/rilis" data-confirm="Rilis aspirasi ini ke halaman publik? Isi dan judulnya akan bisa dibaca siapa saja, dan item tidak bisa dihapus lagi." data-confirm-label="YA, RILIS">
                         <?= csrf_field() ?>
 
                         <label class="field">

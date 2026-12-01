@@ -82,7 +82,7 @@ $aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : !empty
         <?php endif; ?>
     </section>
 <?php else: ?>
-    <form class="form section" method="post" action="<?= $isCreate ? '/pengguna/tambah' : '/pengguna/' . e((int) ($target['id'] ?? 0)) ?>">
+    <form class="form section" method="post" action="<?= $isCreate ? '/pengguna/tambah' : '/pengguna/' . e((int) ($target['id'] ?? 0)) ?>" data-confirm="Simpan perubahan pengguna ini? Izin yang dicentang langsung berlaku." data-confirm-label="YA, SIMPAN">
         <?= csrf_field() ?>
 
         <div class="form-grid">

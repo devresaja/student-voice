@@ -1734,3 +1734,73 @@ button {
         display: none;
     }
 }
+
+/* --- daftar pengguna di mobile --- */
+@media (max-width: 899px) {
+    .page-head-split {
+        align-items: stretch;
+    }
+
+    .page-head-split .head-actions {
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+    }
+
+    .page-head-split .head-actions .btn {
+        flex: 0 0 auto;
+    }
+
+    .user-table thead {
+        display: none;
+    }
+
+    .user-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--soft);
+    }
+
+    .user-table td {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+
+    .user-table td::before {
+        content: attr(data-label);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: var(--mute);
+    }
+
+    .user-table td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .user-table td:first-child::before {
+        display: none;
+    }
+
+    .user-table td:last-child {
+        grid-column: 2;
+        grid-row: 2;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .user-table td:last-child::before {
+        display: none;
+    }
+
+    .user-table td[data-label=""] {
+        align-items: flex-end;
+    }
+}

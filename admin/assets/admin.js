@@ -1,4 +1,65 @@
 (() => {
+    // Dialog: jalan tanpa bergantung pada prefers-reduced-motion.
+    document.addEventListener('click', (event) => {
+        const opener = event.target.closest('[data-dialog-open]');
+
+        if (opener) {
+            const dialog = document.getElementById(opener.dataset.dialogOpen);
+            if (dialog && typeof dialog.showModal === 'function') {
+                event.preventDefault();
+                dialog.showModal();
+            }
+            return;
+        }
+
+        const closer = event.target.closest('[data-dialog-close]');
+        if (closer) {
+            const dialog = closer.closest('dialog');
+            if (dialog) {
+                event.preventDefault();
+                dialog.close();
+            }
+        }
+    });
+
+    document.querySelectorAll('dialog').forEach((dialog) => {
+        dialog.addEventListener('click', (event) => {
+            if (event.target === dialog) {
+                dialog.close();
+            }
+        });
+    });
+
+    const confirmDialog = document.getElementById('dialog-konfirmasi');
+    const confirmText = document.getElementById('dialog-konfirmasi-teks');
+    const confirmAction = document.getElementById('dialog-konfirmasi-aksi');
+
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.confirmed === '1' || confirmDialog === null) {
+                return;
+            }
+
+            event.preventDefault();
+            confirmText.textContent = form.dataset.confirm;
+            confirmAction.textContent = form.dataset.confirmLabel || 'LANJUTKAN';
+            confirmDialog.returnValue = '';
+
+            confirmDialog.addEventListener(
+                'close',
+                () => {
+                    if (confirmDialog.returnValue === 'ok') {
+                        form.dataset.confirmed = '1';
+                        form.submit();
+                    }
+                },
+                { once: true }
+            );
+
+            confirmDialog.showModal();
+        });
+    });
+
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
         return;
@@ -16,6 +77,7 @@
         '.panel',
         '.filters',
         '.metric',
+        '.row',
     ];
 
     const targets = [];

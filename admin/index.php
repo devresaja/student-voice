@@ -22,6 +22,8 @@ use App\Core\Request;
 use App\Core\Router;
 use App\Core\View;
 
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
 $router = new Router();
 
 $router->get('/login', function (): void {

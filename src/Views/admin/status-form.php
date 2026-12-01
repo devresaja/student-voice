@@ -24,7 +24,7 @@ $color = admin_color($color);
     </div>
 </header>
 
-<form class="form section" method="post" action="<?= $isCreate ? '/master/tambah' : '/master/' . e((int) ($target['id'] ?? 0)) ?>">
+<form class="form section" method="post" action="<?= $isCreate ? '/master/tambah' : '/master/' . e((int) ($target['id'] ?? 0)) ?>" data-confirm="Simpan status kerja ini? Perubahan langsung dipakai di semua item rilis." data-confirm-label="YA, SIMPAN">
     <?= csrf_field() ?>
 
     <div class="form-grid">

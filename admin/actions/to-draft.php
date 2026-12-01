@@ -11,4 +11,4 @@ Csrf::verify();
 $id = (int) $id;
 $response = ApiClient::post('/admin/aspirations/' . $id . '/to-draft');
 
-admin_respond($response, '/masuk/' . $id, 'Aspirasi dipindah ke Draft.');
+admin_respond($response, '/draft/' . $id, 'Aspirasi dipindah ke Draft.');

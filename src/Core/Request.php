@@ -40,7 +40,7 @@ final class Request
 
     public static function redirect(string $path): void
     {
-        header('Location: ' . $path);
+        header('Location: ' . $path, true, 303);
         exit;
     }
 }

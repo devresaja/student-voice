@@ -138,6 +138,19 @@ if (can('kelola.master') || can('ubah.status')) {
     </main>
 </div>
 
+<dialog id="dialog-konfirmasi" class="dialog" aria-labelledby="dialog-konfirmasi-judul">
+    <form method="dialog" class="dialog-form">
+        <span class="dialog-kicker">KONFIRMASI</span>
+        <h2 id="dialog-konfirmasi-judul">Lanjutkan aksi ini?</h2>
+        <p class="dialog-copy" id="dialog-konfirmasi-teks"></p>
+
+        <div class="dialog-actions">
+            <button class="btn btn-outline" value="cancel">BATAL</button>
+            <button class="btn btn-solid" value="ok" id="dialog-konfirmasi-aksi">LANJUTKAN</button>
+        </div>
+    </form>
+</dialog>
+
 <script src="/assets/admin.js" defer></script>
 </body>
 </html>
