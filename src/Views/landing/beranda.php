@@ -46,7 +46,7 @@
 
 <div class="latest">
     <?php foreach ($terbaru as $item): ?>
-        <article class="latest-item">
+        <a class="latest-item" href="/aspirasi-terbit/<?= e(urlencode($item['kode'])) ?>">
             <div class="latest-top">
                 <span class="item-no"><?= e($item['nomor']) ?></span>
                 <?php if ($item['kategori'] !== ''): ?>
@@ -57,7 +57,8 @@
             <?php if ($item['status'] !== ''): ?>
                 <span class="tag tag-status tag-<?= e($item['tone']) ?>"><?= e(strtoupper($item['status'])) ?></span>
             <?php endif; ?>
-        </article>
+            <span class="latest-more">LIHAT DETAIL &rarr;</span>
+        </a>
     <?php endforeach; ?>
 
     <?php if ($terbaru === []): ?>

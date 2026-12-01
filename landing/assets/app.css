@@ -2236,3 +2236,60 @@ a.pub-card:focus-visible {
     color: var(--red);
     font-weight: 700;
 }
+
+/* --- breadcrumb halaman dalam (bukan app bar) --- */
+.page-crumb {
+    padding: 14px 0 0;
+}
+
+.page-crumb a {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--mute);
+}
+
+.page-crumb a:hover {
+    color: var(--red);
+}
+
+/* status tidak boleh melar mengikuti lebar induk */
+.page-head > .tag,
+.detail-meta .tag {
+    align-self: flex-start;
+    flex: 0 0 auto;
+}
+
+/* --- kartu beranda bisa diklik --- */
+a.latest-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+a.latest-item:hover,
+a.latest-item:focus-visible {
+    border-color: var(--ink);
+    background: rgba(25, 24, 20, .03);
+}
+
+.latest-more {
+    margin-top: 2px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--red);
+}
+
+.detail-muted {
+    color: var(--mute);
+}
+
+/* tag status di kepala halaman: jangan melar selebar kolom */
+.status-head > .tag {
+    align-self: flex-start;
+    flex: 0 0 auto;
+}

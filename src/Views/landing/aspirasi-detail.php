@@ -1,30 +1,34 @@
 <?php
-/** @var array|null $item */
+/**
+ * @var array|null $item
+ * @var string $kode
+ * @var string|null $error
+ */
+$item = $item ?? null;
+$error = $error ?? null;
+$kode = $kode ?? '';
 ?>
-<?php if ($item === null): ?>
-    <div class="page detail-page">
-        <div class="page-head">
-            <div class="list-head-copy">
-                <h1 class="page-title">Aspirasi tidak ditemukan</h1>
-                <p class="page-lead">Item ini belum terbit atau sudah tidak tersedia.</p>
-            </div>
+<div class="page detail-page">
+    <?php if ($item === null): ?>
+        <div class="status-head">
+            <h2 class="status-title">Aspirasi tidak ditemukan</h2>
+            <span class="status-date"><?= e($error ?? 'Periksa kembali kode pelacakanmu.') ?></span>
         </div>
-        <div class="filters-rule"></div>
-        <p class="empty">
-            <a class="link-accent" href="/aspirasi-terbit">Kembali ke daftar aspirasi terbit</a>
+        <div class="rule"></div>
+        <p class="detail-foot">
+            <a class="link-accent" href="/lacak">&larr; Coba kode lain</a>
+            <a class="link-accent" href="/aspirasi-terbit">Lihat aspirasi terbit</a>
         </p>
-    </div>
-<?php else: ?>
-    <div class="page detail-page">
-        <div class="page-head">
-            <div class="list-head-copy">
-                <div class="detail-meta">
-                    <span class="tag tag-cat"><?= e(strtoupper($item['kategori'])) ?></span>
-                    <span class="detail-kode"><?= e($item['kode']) ?></span>
-                </div>
-                <h1 class="page-title"><?= e($item['judul']) ?></h1>
-                <p class="page-lead">Dikirim <?= e($item['tanggal']) ?> &middot; <?= e($item['nama']) ?></p>
+    <?php else: ?>
+        <div class="status-head">
+            <div class="status-meta">
+                <span class="tag tag-cat"><?= e(strtoupper($item['kategori'])) ?></span>
+                <span class="status-kode"><?= e($item['kode']) ?></span>
             </div>
+            <h2 class="status-title"><?= e($item['judul']) ?></h2>
+            <span class="status-date">
+                Dikirim <?= e($item['tanggal']) ?><?php if ($item['nama'] !== ''): ?> &middot; <?= e($item['nama']) ?><?php endif; ?>
+            </span>
             <?php if ($item['status'] !== ''): ?>
                 <span class="tag tag-status" style="border-color: <?= e($item['warna']) ?>; color: <?= e($item['warna']) ?>">
                     <?= e(strtoupper($item['status'])) ?>
@@ -32,11 +36,35 @@
             <?php endif; ?>
         </div>
 
-        <div class="filters-rule"></div>
+        <div class="rule"></div>
+
+        <?php if ($item['timeline'] !== []): ?>
+            <ol class="timeline">
+                <?php foreach ($item['timeline'] as $langkah): ?>
+                    <li class="timeline-step<?= $langkah['selesai'] ? ' is-done' : '' ?>">
+                        <span class="timeline-no"><?= e($langkah['nomor']) ?></span>
+                        <span class="timeline-copy">
+                            <strong><?= e($langkah['nama']) ?></strong>
+                            <small><?= e($langkah['tanggal']) ?></small>
+                        </span>
+                        <?php if ($langkah['selesai']): ?>
+                            <span class="timeline-check" aria-label="Selesai">&check;</span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+            <div class="hairline"></div>
+        <?php endif; ?>
 
         <section class="prose-section">
             <h2 class="section-label">ISI ASPIRASI</h2>
-            <p class="detail-body"><?= nl2br(e($item['isi'])) ?></p>
+            <?php if ($item['isi'] !== ''): ?>
+                <p class="detail-body"><?= nl2br(e($item['isi'])) ?></p>
+            <?php else: ?>
+                <p class="detail-body detail-muted">
+                    Isi aspirasi masih diolah OSIS. Begitu diterbitkan, isinya tampil di sini.
+                </p>
+            <?php endif; ?>
         </section>
 
         <?php if ($item['catatan_publik'] !== ''): ?>
@@ -49,8 +77,8 @@
 
         <div class="hairline"></div>
         <p class="detail-foot">
-            <a class="link-accent" href="/aspirasi-terbit">&larr; Semua aspirasi terbit</a>
-            <span>Lacak kode ini di <a class="link-accent" href="/lacak">halaman lacak</a>.</span>
+            <a class="link-accent" href="/lacak">&larr; Lacak kode lain</a>
+            <a class="link-accent" href="/aspirasi-terbit">Semua aspirasi terbit</a>
         </p>
-    </div>
-<?php endif; ?>
+    <?php endif; ?>
+</div>

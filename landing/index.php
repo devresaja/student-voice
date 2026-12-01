@@ -545,9 +545,29 @@ $router->get('/lacak', function (): void {
     ], 'landing/layout');
 });
 
+function detailItem(array $data, array $timeline): array
+{
+    $status = statusOf($data);
+    $nama = trim((string) ($data['nama'] ?? ''));
+    $tampil = array_key_exists('tampil_nama', $data) ? (bool) $data['tampil_nama'] : true;
+    $warna = (string) ($data['status']['warna'] ?? '#191814');
+
+    return [
+        'kode' => (string) ($data['kode'] ?? ''),
+        'kategori' => LABEL_KATEGORI[kategoriOf($data)] ?? ucfirst(kategoriOf($data)),
+        'judul' => (string) ($data['judul'] ?? ''),
+        'isi' => (string) ($data['isi'] ?? ''),
+        'nama' => $tampil && $nama !== '' ? $nama : '',
+        'status' => $status['nama'],
+        'warna' => $warna,
+        'catatan_publik' => (string) ($data['catatan_publik'] ?? ''),
+        'tanggal' => tanggalPanjang((string) ($data['created_at'] ?? '')),
+        'timeline' => $timeline,
+    ];
+}
 $router->get('/lacak/{kode}', function (string $kode): void {
     $kode = strtoupper(trim(rawurldecode($kode)));
-    $aspirasi = [];
+    $item = null;
     $error = null;
     $response = [];
 
@@ -563,7 +583,9 @@ $router->get('/lacak/{kode}', function (string $kode): void {
                 $data = $data['aspirasi'];
             }
 
-            $aspirasi = $data;
+            if (is_array($data) && $data !== []) {
+                $item = detailItem($data, timelineFor($data));
+            }
         } else {
             $error = (int) ($response['status'] ?? 0) === 404
                 ? 'Kode tidak ditemukan. Periksa kembali penulisannya.'
@@ -571,24 +593,22 @@ $router->get('/lacak/{kode}', function (string $kode): void {
         }
     }
 
-    if ($aspirasi === [] && $error === null) {
+    if ($item === null && $error === null) {
         $error = 'Kode tidak ditemukan. Periksa kembali penulisannya.';
     }
 
-    if ($error !== null && (int) ($response['status'] ?? 0) === 404) {
+    if ($item === null && (int) ($response['status'] ?? 0) === 404) {
         http_response_code(404);
     }
 
-    View::render('landing/status', [
-        'title' => 'Status Aspirasi',
-        'appBar' => ['title' => 'Status Aspirasi', 'back' => '/lacak'],
+    View::render('landing/aspirasi-detail', [
+        'title' => $item === null ? 'Aspirasi tidak ditemukan' : 'Detail Aspirasi',
+        'active' => 'lacak',
+        'item' => $item,
         'kode' => $kode,
-        'aspirasi' => $aspirasi,
-        'timeline' => $aspirasi === [] ? [] : timelineFor($aspirasi),
         'error' => $error,
     ], 'landing/layout');
 });
-
 $router->get('/aspirasi-terbit', function (): void {
     $filter = strtolower(Request::query('kategori', 'semua'));
 
@@ -616,41 +636,34 @@ $router->get('/aspirasi-terbit', function (): void {
 });
 
 $router->get('/aspirasi-terbit/{kode}', function (string $kode): void {
-    $response = ApiClient::get('/aspirations/track/' . urlencode(strtoupper($kode)));
-    $item = $response['data'] ?? null;
+    $kode = strtoupper(trim(rawurldecode($kode)));
+    $item = null;
+    $response = ApiClient::get('/aspirations/track/' . rawurlencode($kode));
 
-    if (!is_array($item) || ($item['tahap'] ?? '') !== 'rilis') {
-        http_response_code(404);
-        View::render('landing/aspirasi-detail', [
-            'title' => 'Aspirasi tidak ditemukan',
-            'active' => 'terbit',
-            'appBar' => ['title' => 'Aspirasi Terbit', 'back' => '/aspirasi-terbit'],
-            'item' => null,
-        ], 'landing/layout');
+    if (($response['ok'] ?? false) === true) {
+        $data = apiData($response);
 
-        return;
+        if (isset($data['aspirasi']) && is_array($data['aspirasi'])) {
+            $data = $data['aspirasi'];
+        }
+
+        if (is_array($data) && ($data['tahap'] ?? '') === 'rilis') {
+            $item = detailItem($data, timelineFor($data));
+        }
     }
 
-    $status = $item['status'] ?? null;
+    if ($item === null) {
+        http_response_code(404);
+    }
 
     View::render('landing/aspirasi-detail', [
-        'title' => (string) ($item['judul'] ?? 'Aspirasi'),
+        'title' => $item === null ? 'Aspirasi tidak ditemukan' : 'Detail Aspirasi',
         'active' => 'terbit',
-        'appBar' => ['title' => 'Detail Aspirasi', 'back' => '/aspirasi-terbit'],
-        'item' => [
-            'kode' => (string) ($item['kode'] ?? ''),
-            'kategori' => LABEL_KATEGORI[kategoriOf($item)] ?? ucfirst(kategoriOf($item)),
-            'judul' => (string) ($item['judul'] ?? ''),
-            'isi' => (string) ($item['isi'] ?? ''),
-            'nama' => trim((string) ($item['nama'] ?? '')) !== '' ? (string) $item['nama'] : 'Anonim',
-            'status' => $status['nama'] ?? '',
-            'warna' => $status['warna'] ?? '#191814',
-            'catatan_publik' => (string) ($item['catatan_publik'] ?? ''),
-            'tanggal' => tanggalSingkat((string) ($item['released_at'] ?? $item['created_at'] ?? '')),
-        ],
+        'item' => $item,
+        'kode' => $kode,
+        'error' => 'Item ini belum terbit atau sudah tidak tersedia.',
     ], 'landing/layout');
 });
-
 $router->get('/transparansi', function (): void {
     View::render('landing/transparansi', [
         'title' => 'Transparansi',

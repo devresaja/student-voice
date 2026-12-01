@@ -58,23 +58,22 @@ if (can('kelola.master') || can('ubah.status')) {
         <span class="brand-name">STUDENT VOICE</span>
         <span class="brand-meta">PANEL PENGELOLA</span>
     </a>
-    <?php if ($user): ?>
-        <form method="post" action="/logout" class="topbar-logout">
-            <?= csrf_field() ?>
-            <button type="submit" class="link-button">KELUAR</button>
-        </form>
-    <?php endif; ?>
-</header>
-
-<nav class="tabbar" aria-label="Navigasi panel">
-    <a href="/" class="<?= $active === 'dashboard' ? 'is-active' : '' ?>">Ringkasan</a>
-    <?php foreach ($menu as $key => [$label, $href]): ?>
-        <a href="<?= e($href) ?>" class="<?= $active === $key ? 'is-active' : '' ?>"><?= e($label) ?></a>
-    <?php endforeach; ?>
-    <?php foreach ($aside as $key => [$label, $href]): ?>
-        <a href="<?= e($href) ?>" class="<?= $active === $key ? 'is-active' : '' ?>"><?= e($label) ?></a>
-    <?php endforeach; ?>
-</nav>
+    <details class="panel-menu">
+        <summary>MENU</summary>
+        <nav aria-label="Navigasi panel">
+            <a href="/" class="<?= $active === 'dashboard' ? 'is-active' : '' ?>">Ringkasan</a>
+            <?php foreach ($menu as $key => [$label, $href]): ?>
+                <a href="<?= e($href) ?>" class="<?= $active === $key ? 'is-active' : '' ?>"><?= e($label) ?></a>
+            <?php endforeach; ?>
+            <?php foreach ($aside as $key => [$label, $href]): ?>
+                <a href="<?= e($href) ?>" class="<?= $active === $key ? 'is-active' : '' ?>"><?= e($label) ?></a>
+            <?php endforeach; ?>
+            <form method="post" action="/logout" class="panel-menu-logout">
+                <?= csrf_field() ?>
+                <button type="submit" class="link-button">KELUAR</button>
+            </form>
+        </nav>
+    </details>
 
 <div class="shell">
     <aside class="sidebar">

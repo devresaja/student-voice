@@ -29,7 +29,7 @@ $nav = [
 <body>
 <a class="skip-link" href="#konten">Lewati ke konten</a>
 
-<header class="site-header<?= $appBar !== null ? ' is-appbar' : '' ?>">
+<header class="site-header">
     <div class="shell header-inner">
         <a class="brand" href="/">
             <span class="brand-name">STUDENT VOICE</span>
@@ -55,10 +55,9 @@ $nav = [
 </header>
 
 <?php if ($appBar !== null): ?>
-    <div class="appbar">
-        <div class="shell appbar-inner">
-            <a class="appbar-back" href="<?= e($appBar['back']) ?>" aria-label="Kembali">&larr;</a>
-            <span class="appbar-title"><?= e($appBar['title']) ?></span>
+    <div class="page-crumb">
+        <div class="shell">
+            <a href="<?= e($appBar['back']) ?>">&larr; <?= e($appBar['title']) ?></a>
         </div>
     </div>
 <?php endif; ?>
