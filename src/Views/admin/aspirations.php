@@ -162,20 +162,6 @@ $canToggle = $tahap === 'rilis' && can('toggle.publik');
                     <?php elseif ($tahap === 'draft'): ?>
                         <a class="btn btn-outline btn-sm" href="<?= e($detailUrl) ?>">DETAIL</a>
 
-                        <?php if ($canRelease): ?>
-                            <?php if ($activeStatuses !== []): ?>
-                                <button
-                                    class="btn btn-solid btn-sm"
-                                    type="button"
-                                    data-release-open
-                                    data-action="<?= e($detailUrl) ?>/rilis"
-                                    data-title="<?= e($item['judul'] ?? '') ?>"
-                                >RILIS</button>
-                            <?php else: ?>
-                                <span class="btn btn-outline btn-sm is-disabled" title="Atur master status terlebih dahulu.">RILIS</span>
-                            <?php endif; ?>
-                        <?php endif; ?>
-
                         <?php if ($canDelete): ?>
                             <button
                                 class="btn btn-danger btn-sm"
@@ -187,7 +173,9 @@ $canToggle = $tahap === 'rilis' && can('toggle.publik');
                         <?php endif; ?>
                     <?php else: ?>
                         <?php if ($canToggle): ?>
-                            <form method="post" action="<?= e($detailUrl) ?>/tampil">
+                            <form method="post" action="<?= e($detailUrl) ?>/tampil"
+                                  data-confirm="Ubah visibilitas item ini? Perubahan langsung terlihat di halaman publik."
+                                  data-confirm-label="YA, UBAH">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="redirect" value="/rilis">
                                 <label class="switch">

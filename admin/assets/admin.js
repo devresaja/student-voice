@@ -1,23 +1,61 @@
 (() => {
-    // Dialog: jalan tanpa bergantung pada prefers-reduced-motion.
+    // ---------- dialog ----------
+    const openDialog = (dialog) => {
+        if (dialog && typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        }
+    };
+
     document.addEventListener('click', (event) => {
         const opener = event.target.closest('[data-dialog-open]');
 
         if (opener) {
-            const dialog = document.getElementById(opener.dataset.dialogOpen);
-            if (dialog && typeof dialog.showModal === 'function') {
-                event.preventDefault();
-                dialog.showModal();
-            }
+            event.preventDefault();
+            openDialog(document.getElementById(opener.dataset.dialogOpen));
             return;
         }
 
         const closer = event.target.closest('[data-dialog-close]');
         if (closer) {
+            event.preventDefault();
             const dialog = closer.closest('dialog');
             if (dialog) {
-                event.preventDefault();
                 dialog.close();
+            }
+            return;
+        }
+
+        const deleteBtn = event.target.closest('[data-delete-open]');
+        if (deleteBtn) {
+            event.preventDefault();
+            const dialog = document.getElementById('dialog-hapus');
+            const form = dialog ? dialog.querySelector('form') : null;
+
+            if (form) {
+                form.action = deleteBtn.dataset.action || '';
+                const title = dialog.querySelector('[data-delete-title]');
+                if (title) {
+                    title.textContent = deleteBtn.dataset.title || '';
+                }
+                form.dataset.confirmed = '0';
+                openDialog(dialog);
+            }
+            return;
+        }
+
+        const releaseBtn = event.target.closest('[data-release-open]');
+        if (releaseBtn) {
+            event.preventDefault();
+            const dialog = document.getElementById('dialog-rilis');
+            const form = dialog ? dialog.querySelector('form') : null;
+
+            if (form) {
+                form.action = releaseBtn.dataset.action || '';
+                const title = dialog.querySelector('[data-release-title]');
+                if (title) {
+                    title.textContent = releaseBtn.dataset.title || '';
+                }
+                openDialog(dialog);
             }
         }
     });
@@ -30,9 +68,17 @@
         });
     });
 
+    // ---------- konfirmasi generik ----------
     const confirmDialog = document.getElementById('dialog-konfirmasi');
     const confirmText = document.getElementById('dialog-konfirmasi-teks');
     const confirmAction = document.getElementById('dialog-konfirmasi-aksi');
+
+    const revertSwitch = (form) => {
+        const toggle = form.querySelector('[data-autosubmit]');
+        if (toggle && toggle.dataset.initial !== undefined) {
+            toggle.checked = toggle.dataset.initial === '1';
+        }
+    };
 
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
@@ -41,25 +87,45 @@
             }
 
             event.preventDefault();
-            confirmText.textContent = form.dataset.confirm;
-            confirmAction.textContent = form.dataset.confirmLabel || 'LANJUTKAN';
-            confirmDialog.returnValue = '';
 
+            if (confirmText) {
+                confirmText.textContent = form.dataset.confirm;
+            }
+            if (confirmAction) {
+                confirmAction.textContent = form.dataset.confirmLabel || 'LANJUTKAN';
+            }
+
+            confirmDialog.returnValue = '';
             confirmDialog.addEventListener(
                 'close',
                 () => {
                     if (confirmDialog.returnValue === 'ok') {
                         form.dataset.confirmed = '1';
                         form.submit();
+                    } else {
+                        revertSwitch(form);
                     }
                 },
                 { once: true }
             );
 
-            confirmDialog.showModal();
+            openDialog(confirmDialog);
         });
     });
 
+    // ---------- sakelar visibilitas ----------
+    document.querySelectorAll('[data-autosubmit]').forEach((input) => {
+        input.dataset.initial = input.checked ? '1' : '0';
+        input.addEventListener('change', () => {
+            const form = input.closest('form');
+            if (form) {
+                form.dataset.confirmed = '0';
+                form.requestSubmit();
+            }
+        });
+    });
+
+    // ---------- animasi ----------
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
         return;

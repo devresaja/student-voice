@@ -301,7 +301,9 @@ if ($currentStatusId > 0) {
                 </p>
 
                 <?php if (can('toggle.publik')): ?>
-                    <form method="post" action="/rilis/<?= e($id) ?>/tampil">
+                    <form method="post" action="/rilis/<?= e($id) ?>/tampil"
+                      data-confirm="Ubah visibilitas item ini? Perubahan langsung terlihat di halaman publik."
+                      data-confirm-label="YA, UBAH">
                         <?= csrf_field() ?>
                         <input type="hidden" name="redirect" value="/rilis/<?= e($id) ?>">
                         <label class="switch">
