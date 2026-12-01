@@ -406,8 +406,8 @@ $router->get('/lapor', function (): void {
 $router->post('/lapor', function (): void {
     verifyForm();
 
-    if (rateLimitBlocked('lapor', 3, 3600)) {
-        $_SESSION['lapor_errors'] = ['form' => 'Terlalu banyak kiriman dari jaringan ini. Coba lagi dalam satu jam.'];
+    if (rateLimitBlocked('lapor', 30, 3600)) {
+        $_SESSION['lapor_errors'] = ['form' => 'Terlalu banyak kiriman dari jaringan ini. Coba lagi nanti.'];
         Request::redirect('/lapor');
     }
 
@@ -421,7 +421,7 @@ $router->post('/lapor', function (): void {
     $errors = [];
 
     if (!isset(KATEGORI_PUBLIK[$kategori])) {
-        $errors['kategori'] = 'Pilih kategori saran atau harapan.';
+        $errors['kategori'] = 'Pilih salah satu kategori: saran, harapan, atau kritik.';
     }
     if ($judul === '') {
         $errors['judul'] = 'Judul wajib diisi.';
@@ -485,8 +485,8 @@ $router->post('/konfirmasi', function (): void {
         Request::redirect('/lapor');
     }
 
-    if (rateLimitBlocked('kirim', 3, 3600)) {
-        $_SESSION['konfirmasi_error'] = 'Batas kiriman tercapai. Coba lagi dalam satu jam.';
+    if (rateLimitBlocked('kirim', 30, 3600)) {
+        $_SESSION['konfirmasi_error'] = 'Batas kiriman tercapai. Coba lagi nanti.';
         Request::redirect('/konfirmasi');
     }
 
