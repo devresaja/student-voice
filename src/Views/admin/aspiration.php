@@ -34,7 +34,17 @@ $stageMeta = [
 
 $activeStatuses = array_values(array_filter(
     $statuses,
-    static fn (array $row): bool => !isset($row['aktif']) || (int) $row['aktif'] === 1
+    static function (array $row): bool {
+        if ((int) ($row['aktif'] ?? 1) !== 1) {
+            return false;
+        }
+
+        if ((int) ($row['sistem'] ?? 0) !== 1) {
+            return true;
+        }
+
+        return mb_strtolower((string) ($row['nama'] ?? '')) === 'selesai';
+    }
 ));
 
 $currentStatusId = (int) ($status['id'] ?? 0);

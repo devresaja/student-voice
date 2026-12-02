@@ -30,9 +30,9 @@ CREATE TABLE status_master (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nama            VARCHAR(50) NOT NULL,
     warna           CHAR(7)     NOT NULL DEFAULT '#1B4D8F',
-    kategori_sistem ENUM('berjalan','selesai','ditunda','dihentikan') NOT NULL,
     urutan          INT         NOT NULL DEFAULT 0,
     aktif           TINYINT(1)  NOT NULL DEFAULT 1,
+    sistem          TINYINT(1)  NOT NULL DEFAULT 0,
     created_at      DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_status_nama (nama)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

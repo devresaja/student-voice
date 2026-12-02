@@ -17,7 +17,7 @@ final class Aspiration
     private const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
     private const SELECT_BASE = 'SELECT a.*, s.nama AS status_nama, s.warna AS status_warna,
-            s.kategori_sistem AS status_kategori_sistem, s.urutan AS status_urutan
+            s.urutan AS status_urutan
         FROM aspirations a
         LEFT JOIN status_master s ON s.id = a.status_id';
 
@@ -127,8 +127,8 @@ final class Aspiration
 
         $summary = Database::first(
             'SELECT COUNT(*) AS terbit,
-                    COALESCE(SUM(s.kategori_sistem = \'selesai\'), 0) AS selesai,
-                    COALESCE(SUM(s.kategori_sistem = \'berjalan\'), 0) AS masih_diproses,
+                    COALESCE(SUM(LOWER(s.nama) = \'selesai\'), 0) AS selesai,
+                    COALESCE(SUM(COALESCE(LOWER(s.nama), \'\') <> \'selesai\'), 0) AS masih_diproses,
                     AVG(DATEDIFF(a.released_at, a.created_at)) AS rata_hari
              FROM aspirations a
              LEFT JOIN status_master s ON s.id = a.status_id

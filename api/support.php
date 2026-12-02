@@ -155,10 +155,10 @@ function api_admin_status_payload(array $row): array
         'id' => (int) $row['id'],
         'nama' => $row['nama'],
         'warna' => $row['warna'],
-        'kategori_sistem' => $row['kategori_sistem'],
-        'urutan' => (int) $row['urutan'],
         'aktif' => (int) $row['aktif'] === 1,
         'sistem' => (int) ($row['sistem'] ?? 0) === 1,
+        'dipilih' => (int) ($row['sistem'] ?? 0) !== 1
+            || mb_strtolower((string) $row['nama']) === 'selesai',
         'created_at' => $row['created_at'],
     ];
 }

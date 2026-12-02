@@ -52,7 +52,6 @@ $canManage = can('kelola.master');
                 $rowId = (int) ($row['id'] ?? 0);
                 $isActive = (int) ($row['aktif'] ?? 0) === 1;
                 $color = admin_color($row['warna'] ?? null);
-                $category = (string) ($row['kategori_sistem'] ?? '');
                 ?>
                 <tr>
                     <td data-label="STATUS">

@@ -1,11 +1,13 @@
 -- Seed awal. Password semua akun: admin123
 -- Ganti sebelum dipakai sungguhan.
 
-INSERT INTO status_master (nama, warna, kategori_sistem, urutan, aktif) VALUES
-    ('Dikerjakan',       '#B33A24', 'berjalan',   1, 1),
-    ('Selesai',          '#2F5D50', 'selesai',    2, 1),
-    ('Ditunda',          '#9A6100', 'ditunda',    3, 1),
-    ('Dihentikan',       '#B3261E', 'dihentikan', 4, 1);
+INSERT INTO status_master (nama, warna, urutan, aktif, sistem) VALUES
+    ('Dikirim',           '#191814', 0, 1, 1),
+    ('Diterima',          '#9A6100', 1, 1, 1),
+    ('Dikerjakan',        '#B33A24', 2, 1, 0),
+    ('Selesai',           '#2F5D50', 3, 1, 1),
+    ('Ditunda',           '#9A6100', 4, 1, 0),
+    ('Dihentikan',        '#B3261E', 5, 1, 0);
 
 INSERT INTO users (nama, username, password_hash, label_role, aktif) VALUES
     ('Salsabila Rahma', 'ketua.osis',  '$2y$10$4uXHYT./1wdd8J4Q8S4q6O5fZ6GKEg6rLc8CqwJla45bq9YqCO1S.', 'Ketua', 1),

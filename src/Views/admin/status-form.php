@@ -60,12 +60,6 @@ $color = admin_color($color);
             <span class="field-help">Format hex 6 digit, misalnya #B33A24.</span>
         </div>
 
-        <label class="field">
-            <span class="field-label">URUTAN <span class="req">WAJIB</span></span>
-            <input class="input" type="number" name="urutan" value="<?= e($order) ?>" min="0" max="999" required>
-            <span class="field-help">Angka kecil tampil lebih dulu di pilihan.</span>
-        </label>
-
         <div class="field field-full">
             <span class="field-label">STATUS <span class="req">WAJIB</span></span>
             <label class="switch" style="padding: 11px 0;">
