@@ -18,7 +18,7 @@ $color = admin_color($color);
         <span class="eyebrow" style="margin-top: 8px;">MASTER DATA</span>
         <h1 class="page-title"><?= $isCreate ? 'Tambah status' : 'Ubah status' ?></h1>
         <p class="page-sub">
-            Status kerja dipakai setelah item dirilis. Nama tidak boleh duplikat.
+            Status dipakai sejak aspirasi masuk. Nama tidak boleh duplikat.
         </p>
     </div>
 </header>
@@ -60,22 +60,30 @@ $color = admin_color($color);
             <span class="field-help">Format hex 6 digit, misalnya #B33A24.</span>
         </div>
 
-        <div class="field field-full">
-            <span class="field-label">STATUS <span class="req">WAJIB</span></span>
-            <label class="switch" style="padding: 11px 0;">
-                <input
-                    type="checkbox"
-                    name="aktif"
-                    value="1"
-                    <?= $aktif ? 'checked' : '' ?>
-                    data-switch-on="AKTIF — MUNCUL DI PILIHAN"
-                    data-switch-off="NONAKTIF — HANYA DI ITEM LAMA"
-                >
-                <span class="switch-track"><span class="switch-knob"></span></span>
-                <span class="switch-text"><?= $aktif ? 'AKTIF — MUNCUL DI PILIHAN' : 'NONAKTIF — HANYA DI ITEM LAMA' ?></span>
-            </label>
-            <span class="field-help">Status nonaktif tidak muncul di pilihan baru, tapi item lama tetap menampilkannya.</span>
-        </div>
+        <?php if ($isSystem): ?>
+            <div class="field field-full">
+                <span class="field-label">STATUS</span>
+                <div class="fixed-value">Selalu aktif</div>
+                <span class="field-help">Status sistem dipakai di setiap alur, jadi tidak bisa dinonaktifkan.</span>
+            </div>
+        <?php else: ?>
+            <div class="field field-full">
+                <span class="field-label">STATUS <span class="req">WAJIB</span></span>
+                <label class="switch" style="padding: 11px 0;">
+                    <input
+                        type="checkbox"
+                        name="aktif"
+                        value="1"
+                        <?= $aktif ? 'checked' : '' ?>
+                        data-switch-on="AKTIF — MUNCUL DI PILIHAN"
+                        data-switch-off="NONAKTIF — HANYA DI ITEM LAMA"
+                    >
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                    <span class="switch-text"><?= $aktif ? 'AKTIF — MUNCUL DI PILIHAN' : 'NONAKTIF — HANYA DI ITEM LAMA' ?></span>
+                </label>
+                <span class="field-help">Status nonaktif tidak muncul di pilihan baru, tapi item lama tetap menampilkannya.</span>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="form-actions">
