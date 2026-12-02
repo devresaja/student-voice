@@ -30,7 +30,7 @@ if (can('lihat.rilis')) {
 
 $aside = [];
 
-if (can('lihat.user')) {
+if (has_role('Ketua', 'Wakil')) {
     $aside['pengguna'] = ['Pengguna', '/pengguna'];
 }
 

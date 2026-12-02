@@ -357,3 +357,8 @@ function admin_guard_role(string ...$roles): void
 
     Auth::requireRole(...$roles);
 }
+
+function has_role(string ...$roles): bool
+{
+    return Auth::hasRole(...$roles);
+}
