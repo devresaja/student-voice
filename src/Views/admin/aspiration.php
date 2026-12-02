@@ -49,6 +49,10 @@ $activeStatuses = array_values(array_filter(
 
 $currentStatusId = (int) ($status['id'] ?? 0);
 
+// Dikirim dan Diterima tidak boleh dipilih dari dropdown mana pun.
+$currentStatusName = mb_strtolower((string) ($status['nama'] ?? ''));
+$isSystemStatus = in_array($currentStatusName, ['dikirim', 'diterima'], true);
+
 // Selesai selalu tampil paling bawah.
 usort($activeStatuses, static function (array $a, array $b): int {
     $aSelesai = mb_strtolower((string) ($a['nama'] ?? '')) === 'selesai';
@@ -73,7 +77,7 @@ if ($currentStatusId > 0) {
         }
     }
 
-    if (!$found && $status !== null) {
+    if (!$found && $status !== null && !($isSystemStatus)) {
         $statusOptions[] = $status;
     }
 }
