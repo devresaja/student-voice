@@ -18,8 +18,8 @@ $canManage = can('kelola.master');
         <span class="eyebrow">MASTER DATA</span>
         <h1 class="page-title">Status kerja</h1>
         <p class="page-sub">
-            Status hanya berlaku setelah item dirilis. Kategori sistem dipakai menghitung
-            transparansi, jadi jangan dihapus.
+            Status awal Dikirim dan Diterima terkunci. Status setelahnya bebas diatur dan dipakai
+            saat merilis maupun memperbarui item.
         </p>
     </div>
     <div class="head-actions">
@@ -41,8 +41,7 @@ $canManage = can('kelola.master');
             <thead>
             <tr>
                 <th>Status</th>
-                <th>Kategori sistem</th>
-                <th>Urutan</th>
+                <th>Sistem</th>
                 <th>Aktif</th>
                 <th></th>
             </tr>
@@ -63,10 +62,7 @@ $canManage = can('kelola.master');
                         </span>
                         <span class="sub"><?= e($color) ?></span>
                     </td>
-                    <td data-label="KATEGORI SISTEM">
-                        <?= e($categories[$category] ?? $category) ?>
-                    </td>
-                    <td data-label="URUTAN"><?= e((int) ($row['urutan'] ?? 0)) ?></td>
+                    <td data-label="SISTEM"><?= (int) ($row['sistem'] ?? 0) === 1 ? 'Terkunci' : '-' ?></td>
                     <td data-label="AKTIF">
                         <span class="status-dot <?= $isActive ? '' : 'is-off' ?>"></span>
                         <?= $isActive ? 'Aktif' : 'Nonaktif' ?>

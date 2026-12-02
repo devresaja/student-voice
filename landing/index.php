@@ -282,45 +282,41 @@ function timelineFor(array $aspirasi): array
     $riwayat = $aspirasi['riwayat'] ?? [];
     $riwayat = is_array($riwayat) ? $riwayat : [];
 
-    $cari = static function (array $needles) use ($riwayat): string {
-        foreach ($riwayat as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $aksi = strtolower((string) ($row['aksi'] ?? ''));
-            foreach ($needles as $needle) {
-                if (str_contains($aksi, $needle)) {
-                    return (string) ($row['created_at'] ?? '');
-                }
-            }
+    $langkah = [];
+    $nomor = 1;
+
+    foreach ($riwayat as $row) {
+        if (!is_array($row)) {
+            continue;
         }
 
-        return '';
-    };
+        $aksi = strtolower((string) ($row['aksi'] ?? ''));
+        $baru = trim((string) ($row['nilai_baru'] ?? ''));
+        $label = null;
 
-    $tahap = strtolower((string) ($aspirasi['tahap'] ?? 'masuk'));
-    $status = statusOf($aspirasi);
-    $rilis = $tahap === 'rilis';
-    $draft = $rilis || $tahap === 'draft';
-    $statusSelesai = $rilis && $status['kategori'] === 'selesai';
+        if ($aksi === 'created') {
+            $label = 'Dikirim';
+        } elseif ($aksi === 'to_draft') {
+            $label = 'Diterima';
+        } elseif ($aksi === 'release' || $aksi === 'status') {
+            $label = $baru;
+        }
 
-    $langkah = [
-        ['nama' => 'Diterima', 'tanggal' => (string) ($aspirasi['created_at'] ?? ''), 'selesai' => true],
-        ['nama' => 'Dipilih rapat', 'tanggal' => $cari(['draft', 'dipilih']), 'selesai' => $draft],
-        ['nama' => 'Dirilis & dikerjakan', 'tanggal' => $cari(['rilis', 'release', 'terbit']), 'selesai' => $rilis],
-        [
-            'nama' => $status['nama'] !== '' ? $status['nama'] : 'Selesai',
-            'tanggal' => $statusSelesai ? $cari(['selesai', 'status']) : '',
-            'selesai' => $statusSelesai,
-        ],
-    ];
+        if ($label === null || $label === '') {
+            continue;
+        }
 
-    return array_map(static fn (array $row, int $index): array => [
-        'nomor' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
-        'nama' => $row['nama'],
-        'tanggal' => tanggalRiwayat($row['tanggal']),
-        'selesai' => $row['selesai'],
-    ], $langkah, array_keys($langkah));
+        $langkah[] = [
+            'nomor' => str_pad((string) $nomor, 2, '0', STR_PAD_LEFT),
+            'nama' => $label,
+            'tanggal' => tanggalPanjang((string) ($row['created_at'] ?? '')),
+            'selesai' => true,
+        ];
+
+        $nomor++;
+    }
+
+    return $langkah;
 }
 
 function rateLimitBlocked(string $bucket, int $max, int $seconds): bool

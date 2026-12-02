@@ -467,16 +467,10 @@ $router->post('/v1/admin/statuses', api_route(static function (): void {
     $body = Request::json();
     $nama = Input::requiredString($body, 'nama', 'Nama status', 50);
     $warna = Input::optionalString($body, 'warna', 7) ?? '#1B4D8F';
-    $kategori = Input::requiredString($body, 'kategori_sistem', 'Kategori sistem');
-    $urutan = Input::integer($body, 'urutan') ?? 0;
     $aktif = Input::boolean($body, 'aktif', true);
 
     if (preg_match('/^#[0-9A-Fa-f]{6}$/', $warna) !== 1) {
         throw new ApiException('Warna harus format #RRGGBB.', 422);
-    }
-
-    if (!in_array($kategori, StatusMaster::KATEGORI_SISTEM, true)) {
-        throw new ApiException('Kategori sistem tidak valid.', 422);
     }
 
     if (StatusMaster::nameExists($nama)) {
@@ -486,8 +480,6 @@ $router->post('/v1/admin/statuses', api_route(static function (): void {
     $id = StatusMaster::create([
         'nama' => $nama,
         'warna' => strtoupper($warna),
-        'kategori_sistem' => $kategori,
-        'urutan' => $urutan,
         'aktif' => (bool) $aktif,
     ]);
 
@@ -510,6 +502,10 @@ $router->post('/v1/admin/statuses/{id}', api_route(static function (string $id):
     if (Input::has($body, 'nama')) {
         $nama = Input::requiredString($body, 'nama', 'Nama status', 50);
 
+        if ((int) ($status['sistem'] ?? 0) === 1) {
+            throw new ApiException('Nama status sistem tidak bisa diubah. Hanya warnanya.', 422);
+        }
+
         if (StatusMaster::nameExists($nama, $statusId)) {
             throw new ApiException('Nama status sudah dipakai.', 422);
         }
@@ -527,25 +523,15 @@ $router->post('/v1/admin/statuses/{id}', api_route(static function (string $id):
         $fields['warna'] = strtoupper($warna);
     }
 
-    if (Input::has($body, 'kategori_sistem')) {
-        $kategori = Input::requiredString($body, 'kategori_sistem', 'Kategori sistem');
-
-        if (!in_array($kategori, StatusMaster::KATEGORI_SISTEM, true)) {
-            throw new ApiException('Kategori sistem tidak valid.', 422);
-        }
-
-        $fields['kategori_sistem'] = $kategori;
-    }
-
-    if (Input::has($body, 'urutan')) {
-        $fields['urutan'] = Input::requiredInteger($body, 'urutan', 'Urutan');
-    }
-
     if (Input::has($body, 'aktif')) {
         $aktif = Input::boolean($body, 'aktif');
 
         if ($aktif === null) {
             throw new ApiException('Nilai aktif tidak valid.', 422);
+        }
+
+        if ((int) ($status['sistem'] ?? 0) === 1 && !$aktif) {
+            throw new ApiException('Status sistem tidak bisa dinonaktifkan.', 422);
         }
 
         $fields['aktif'] = $aktif;

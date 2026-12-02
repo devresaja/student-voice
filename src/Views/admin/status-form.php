@@ -8,8 +8,7 @@ declare(strict_types=1);
  */
 $name = admin_old('nama', (string) ($target['nama'] ?? ''));
 $color = admin_old('warna', (string) ($target['warna'] ?? '#191814'));
-$category = admin_old('kategori_sistem', (string) ($target['kategori_sistem'] ?? 'berjalan'));
-$order = admin_old('urutan', (string) (int) ($target['urutan'] ?? 0));
+$isSystem = !$isCreate && (int) ($target['sistem'] ?? 0) === 1;
 $aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : !empty($_SESSION['old']['aktif']);
 $color = admin_color($color);
 ?>
@@ -29,23 +28,11 @@ $color = admin_color($color);
 
     <div class="form-grid">
         <label class="field">
-            <span class="field-label">NAMA STATUS <span class="req">WAJIB</span></span>
-            <input class="input" type="text" name="nama" value="<?= e($name) ?>" maxlength="50" required placeholder="Misalnya: Menunggu Anggaran">
-        </label>
-
-        <label class="field">
-            <span class="field-label">KATEGORI SISTEM <span class="req">WAJIB</span></span>
-            <select class="select" name="kategori_sistem" required>
-                <?php foreach ([
-                    'berjalan' => 'Berjalan — masih diproses',
-                    'selesai' => 'Selesai — dihitung tuntas',
-                    'ditunda' => 'Ditunda',
-                    'dihentikan' => 'Dihentikan',
-                ] as $value => $label): ?>
-                    <option value="<?= e($value) ?>" <?= $category === $value ? 'selected' : '' ?>><?= e($label) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <span class="field-help">Menentukan hitungan di halaman transparansi.</span>
+            <span class="field-label">NAMA STATUS <?= $isSystem ? '<span class="opt">TERKUNCI</span>' : '<span class="req">WAJIB</span>' ?></span>
+            <input class="input" type="text" name="nama" value="<?= e($name) ?>" maxlength="50" required placeholder="Misalnya: Menunggu Anggaran" <?= $isSystem ? 'readonly' : '' ?>>
+            <?php if ($isSystem): ?>
+                <span class="field-help">Status sistem. Yang bisa diubah hanya warnanya.</span>
+            <?php endif; ?>
         </label>
 
         <div class="field">

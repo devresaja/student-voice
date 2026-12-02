@@ -99,6 +99,8 @@ function api_track_payload(array $row, array $history): array
     $payload['riwayat'] = array_map(
         static fn (array $log): array => [
             'aksi' => $log['aksi'],
+            'nilai_lama' => $log['nilai_lama'] ?? null,
+            'nilai_baru' => $log['nilai_baru'] ?? null,
             'created_at' => $log['created_at'],
         ],
         $history
@@ -156,6 +158,7 @@ function api_admin_status_payload(array $row): array
         'kategori_sistem' => $row['kategori_sistem'],
         'urutan' => (int) $row['urutan'],
         'aktif' => (int) $row['aktif'] === 1,
+        'sistem' => (int) ($row['sistem'] ?? 0) === 1,
         'created_at' => $row['created_at'],
     ];
 }

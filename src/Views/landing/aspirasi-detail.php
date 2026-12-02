@@ -38,42 +38,49 @@ $kode = $kode ?? '';
 
         <div class="rule"></div>
 
-        <?php if ($item['timeline'] !== []): ?>
-            <ol class="timeline">
-                <?php foreach ($item['timeline'] as $langkah): ?>
-                    <li class="timeline-step<?= $langkah['selesai'] ? ' is-done' : '' ?>">
-                        <span class="timeline-no"><?= e($langkah['nomor']) ?></span>
-                        <span class="timeline-copy">
-                            <strong><?= e($langkah['nama']) ?></strong>
-                            <small><?= e($langkah['tanggal']) ?></small>
-                        </span>
-                        <?php if ($langkah['selesai']): ?>
-                            <span class="timeline-check" aria-label="Selesai">&check;</span>
-                        <?php endif; ?>
-                    </li>
-                <?php endforeach; ?>
-            </ol>
-            <div class="hairline"></div>
-        <?php endif; ?>
-
-        <section class="prose-section">
-            <h2 class="section-label">ISI ASPIRASI</h2>
-            <?php if ($item['isi'] !== ''): ?>
-                <p class="detail-body"><?= nl2br(e($item['isi'])) ?></p>
-            <?php else: ?>
-                <p class="detail-body detail-muted">
-                    Isi aspirasi masih diolah OSIS. Begitu diterbitkan, isinya tampil di sini.
-                </p>
-            <?php endif; ?>
-        </section>
-
-        <?php if ($item['catatan_publik'] !== ''): ?>
-            <div class="hairline"></div>
-            <section class="prose-section">
-                <h2 class="section-label">CATATAN OSIS</h2>
-                <p class="detail-body"><?= nl2br(e($item['catatan_publik'])) ?></p>
+        <div class="detail-grid">
+            <section class="detail-main">
+                <h2 class="section-label">PERJALANAN</h2>
+                <?php if ($item['timeline'] === []): ?>
+                    <p class="detail-body detail-muted">Belum ada perjalanan yang tercatat.</p>
+                <?php else: ?>
+                    <ol class="timeline">
+                        <?php foreach ($item['timeline'] as $langkah): ?>
+                            <li class="timeline-step<?= $langkah['selesai'] ? ' is-done' : '' ?>">
+                                <span class="timeline-no"><?= e($langkah['nomor']) ?></span>
+                                <span class="timeline-copy">
+                                    <strong><?= e($langkah['nama']) ?></strong>
+                                    <small><?= e($langkah['tanggal']) ?></small>
+                                </span>
+                                <?php if ($langkah['selesai']): ?>
+                                    <span class="timeline-check" aria-label="Selesai">&check;</span>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                <?php endif; ?>
             </section>
-        <?php endif; ?>
+
+            <aside class="detail-side">
+                <section>
+                    <h2 class="section-label">ISI ASPIRASI</h2>
+                    <?php if ($item['isi'] !== ''): ?>
+                        <p class="detail-body"><?= nl2br(e($item['isi'])) ?></p>
+                    <?php else: ?>
+                        <p class="detail-body detail-muted">
+                            Isi aspirasi masih diolah OSIS. Begitu diterbitkan, isinya tampil di sini.
+                        </p>
+                    <?php endif; ?>
+                </section>
+
+                <?php if ($item['catatan_publik'] !== ''): ?>
+                    <section>
+                        <h2 class="section-label">CATATAN OSIS</h2>
+                        <p class="detail-body"><?= nl2br(e($item['catatan_publik'])) ?></p>
+                    </section>
+                <?php endif; ?>
+            </aside>
+        </div>
 
         <div class="hairline"></div>
         <p class="detail-foot">

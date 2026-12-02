@@ -55,10 +55,12 @@ final class Aspiration
 
             try {
                 $id = Database::transaction(static function () use ($kategori, $judul, $isi, $nama, $kelas, $tampilNama, $kode): int {
+                    $dikirimId = StatusMaster::idByName(StatusMaster::SISTEM_DIKIRIM);
+
                     $id = Database::insert(
-                        'INSERT INTO aspirations (kode, kategori, judul, isi, nama, kelas, tampil_nama, tahap, tampil_publik)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
-                        [$kode, $kategori, $judul, $isi, $nama, $kelas, $tampilNama ? 1 : 0, 'masuk']
+                        'INSERT INTO aspirations (kode, kategori, judul, isi, nama, kelas, tampil_nama, tahap, tampil_publik, status_id)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)',
+                        [$kode, $kategori, $judul, $isi, $nama, $kelas, $tampilNama ? 1 : 0, 'masuk', $dikirimId]
                     );
 
                     // Pengirim tidak punya akun: user_id null, user_nama salinan tetap ditulis.
@@ -218,12 +220,14 @@ final class Aspiration
     public static function moveToDraft(int $id, array $user): void
     {
         Database::transaction(static function () use ($id, $user): void {
+            $diterimaId = StatusMaster::idByName(StatusMaster::SISTEM_DITERIMA);
+
             Database::execute(
-                "UPDATE aspirations SET tahap = 'draft', drafted_at = NOW() WHERE id = ? AND tahap = 'masuk'",
-                [$id]
+                "UPDATE aspirations SET tahap = 'draft', drafted_at = NOW(), status_id = ? WHERE id = ? AND tahap = 'masuk'",
+                [$diterimaId, $id]
             );
 
-            ActivityLog::record($id, 'to_draft', $user, 'masuk', 'draft');
+            ActivityLog::record($id, 'to_draft', $user, 'Dikirim', 'Diterima');
         });
     }
 
@@ -237,7 +241,7 @@ final class Aspiration
                 [$statusId, $id]
             );
 
-            ActivityLog::record($id, 'release', $user, 'draft', 'rilis · ' . $statusName);
+            ActivityLog::record($id, 'release', $user, 'draft', $statusName);
         });
     }
 

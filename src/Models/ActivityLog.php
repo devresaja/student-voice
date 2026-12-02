@@ -44,7 +44,7 @@ final class ActivityLog
     public static function publicHistory(int $aspirationId): array
     {
         return Database::select(
-            'SELECT aksi, created_at
+            'SELECT aksi, nilai_lama, nilai_baru, created_at
              FROM aspiration_logs
              WHERE aspiration_id = ?
              ORDER BY created_at ASC, id ASC',

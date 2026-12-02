@@ -45,9 +45,12 @@ SELECT id, 'created', NULL, 'Pengirim', created_at FROM aspirations;
 INSERT INTO aspiration_logs (aspiration_id, aksi, user_id, user_nama, created_at)
 SELECT id, 'to_draft', 3, 'Ahmad Naufal', drafted_at FROM aspirations WHERE drafted_at IS NOT NULL;
 
-INSERT INTO aspiration_logs (aspiration_id, aksi, user_id, user_nama, created_at)
-SELECT id, 'release', 3, 'Ahmad Naufal', released_at FROM aspirations WHERE released_at IS NOT NULL;
+INSERT INTO aspiration_logs (aspiration_id, aksi, user_id, user_nama, created_at, nilai_lama, nilai_baru)
+SELECT a.id, 'release', 3, 'Ahmad Naufal', a.released_at, 'draft', 'Dikerjakan'
+FROM aspirations a WHERE a.released_at IS NOT NULL;
 
-INSERT INTO aspiration_logs (aspiration_id, aksi, user_id, user_nama, created_at)
-SELECT a.id, 'status', 3, 'Ahmad Naufal', DATE_ADD(a.released_at, INTERVAL 2 DAY)
-FROM aspirations a WHERE a.tahap = 'rilis';
+INSERT INTO aspiration_logs (aspiration_id, aksi, user_id, user_nama, created_at, nilai_lama, nilai_baru)
+SELECT a.id, 'status', 3, 'Ahmad Naufal', DATE_ADD(a.released_at, INTERVAL 2 DAY), 'Dikerjakan', s.nama
+FROM aspirations a
+JOIN status_master s ON s.id = a.status_id
+WHERE a.tahap = 'rilis' AND s.nama <> 'Dikerjakan';
