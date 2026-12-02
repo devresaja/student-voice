@@ -2354,3 +2354,26 @@ a.latest-item:focus-visible {
         border-left: 1px solid var(--soft);
     }
 }
+
+/* tombol salin kode kecil di kepala detail */
+.code-copy-sm {
+    padding: 5px 9px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--soft);
+    cursor: pointer;
+}
+
+.code-copy-sm:hover {
+    border-color: var(--ink);
+}
+
+.status-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}

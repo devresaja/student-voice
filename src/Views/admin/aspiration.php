@@ -48,6 +48,19 @@ $activeStatuses = array_values(array_filter(
 ));
 
 $currentStatusId = (int) ($status['id'] ?? 0);
+
+// Selesai selalu tampil paling bawah.
+usort($activeStatuses, static function (array $a, array $b): int {
+    $aSelesai = mb_strtolower((string) ($a['nama'] ?? '')) === 'selesai';
+    $bSelesai = mb_strtolower((string) ($b['nama'] ?? '')) === 'selesai';
+
+    if ($aSelesai !== $bSelesai) {
+        return $aSelesai ? 1 : -1;
+    }
+
+    return ((int) ($a['urutan'] ?? 0)) <=> ((int) ($b['urutan'] ?? 0));
+});
+
 $statusOptions = $activeStatuses;
 
 if ($currentStatusId > 0) {

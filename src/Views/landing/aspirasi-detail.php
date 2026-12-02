@@ -23,7 +23,8 @@ $kode = $kode ?? '';
         <div class="status-head">
             <div class="status-meta">
                 <span class="tag tag-cat"><?= e(strtoupper($item['kategori'])) ?></span>
-                <span class="status-kode"><?= e($item['kode']) ?></span>
+                <span class="status-kode" id="kode-detail"><?= e($item['kode']) ?></span>
+                <button class="code-copy code-copy-sm" type="button" data-copy-target="kode-detail">SALIN KODE</button>
             </div>
             <h2 class="status-title"><?= e($item['judul']) ?></h2>
             <span class="status-date">
