@@ -25,20 +25,4 @@
     </div>
 </div>
 
-<script>
-(function () {
-    var button = document.querySelector('[data-copy-target]');
-    if (!button || !navigator.clipboard) {
-        return;
-    }
-    button.addEventListener('click', function () {
-        var target = document.getElementById(button.getAttribute('data-copy-target'));
-        if (!target) {
-            return;
-        }
-        navigator.clipboard.writeText(target.textContent.trim()).then(function () {
-            button.textContent = 'TERSALIN';
-        });
-    });
-})();
-</script>
+

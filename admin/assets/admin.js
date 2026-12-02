@@ -1,4 +1,76 @@
 (() => {
+    // ---------- toast ----------
+    let toastTimer = null;
+
+    const toast = (message) => {
+        let el = document.getElementById('sv-toast');
+
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'sv-toast';
+            el.className = 'sv-toast';
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
+            document.body.appendChild(el);
+        }
+
+        el.textContent = message;
+        el.classList.add('is-visible');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2200);
+    };
+
+    // ---------- salin ----------
+    const copyText = (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        return new Promise((resolve, reject) => {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+
+            try {
+                document.execCommand('copy') ? resolve() : reject(new Error('copy'));
+            } catch (error) {
+                reject(error);
+            } finally {
+                document.body.removeChild(area);
+            }
+        });
+    };
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-copy-target]');
+
+        if (!button) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const source = document.getElementById(button.dataset.copyTarget);
+        if (!source) {
+            return;
+        }
+
+        const label = button.textContent;
+        copyText(source.textContent.trim())
+            .then(() => {
+                button.textContent = 'TERSALIN';
+                toast('Kode disalin ke clipboard');
+                setTimeout(() => { button.textContent = label; }, 1800);
+            })
+            .catch(() => toast('Gagal menyalin, salin manual saja'));
+    });
+
     // ---------- dialog ----------
     const openDialog = (dialog) => {
         if (dialog && typeof dialog.showModal === 'function') {
@@ -68,7 +140,7 @@
         });
     });
 
-    // ---------- konfirmasi generik ----------
+    // ---------- konfirmasi ----------
     const confirmDialog = document.getElementById('dialog-konfirmasi');
     const confirmText = document.getElementById('dialog-konfirmasi-teks');
     const confirmAction = document.getElementById('dialog-konfirmasi-aksi');
@@ -113,7 +185,7 @@
         });
     });
 
-    // ---------- sakelar visibilitas ----------
+    // ---------- sakelar ----------
     document.querySelectorAll('[data-autosubmit]').forEach((input) => {
         input.dataset.initial = input.checked ? '1' : '0';
         input.addEventListener('change', () => {

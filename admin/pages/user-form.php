@@ -8,9 +8,9 @@ use App\Support\ApiClient;
 $isCreate = !isset($id);
 
 if ($isCreate) {
-    admin_guard('kelola.user');
+    admin_guard_role('Ketua', 'Wakil');
 } else {
-    admin_guard('lihat.user');
+    admin_guard_role('Ketua', 'Wakil');
 }
 
 $target = [

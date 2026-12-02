@@ -28,7 +28,7 @@ const ADMIN_PERMISSIONS = [
 const ADMIN_PERMISSION_GROUPS = [
     'ASPIRASI' => ['lihat.masuk', 'lihat.draft', 'lihat.rilis', 'pindah.draft', 'pindah.rilis', 'ubah.status', 'toggle.publik', 'catatan.internal'],
     'PENGHAPUSAN' => ['hapus.item', 'hapus.semua'],
-    'PENGGUNA & MASTER' => ['lihat.user', 'kelola.user', 'kelola.master'],
+    'MASTER DATA' => ['kelola.master'],
 ];
 
 function admin_guard(string $permission): void
@@ -347,4 +347,13 @@ function admin_user_permissions(array $user): array
     }
 
     return array_values(array_filter($permissions, 'is_string'));
+}
+
+function admin_guard_role(string ...$roles): void
+{
+    if (Auth::user() === null) {
+        Request::redirect('/login');
+    }
+
+    Auth::requireRole(...$roles);
 }

@@ -130,4 +130,25 @@ final class Auth
         http_response_code(403);
         exit('Akses ditolak.');
     }
+
+    public static function hasRole(string ...$roles): bool
+    {
+        $user = self::user();
+
+        return $user !== null && in_array((string) $user['label_role'], $roles, true);
+    }
+
+    public static function requireRole(string ...$roles): void
+    {
+        if (self::hasRole(...$roles)) {
+            return;
+        }
+
+        if (self::$deniedHandler !== null) {
+            (self::$deniedHandler)('role');
+        }
+
+        http_response_code(403);
+        exit('Akses ditolak.');
+    }
 }

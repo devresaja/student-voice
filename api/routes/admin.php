@@ -300,7 +300,7 @@ $router->post('/v1/admin/aspirations/trash-all', api_route(static function (): v
 }));
 
 $router->get('/v1/admin/users', api_route(static function (): void {
-    Auth::require('lihat.user');
+    Auth::requireRole('Ketua', 'Wakil');
 
     $items = array_map('api_admin_user_payload', User::all());
 
@@ -308,13 +308,13 @@ $router->get('/v1/admin/users', api_route(static function (): void {
 }));
 
 $router->post('/v1/admin/users', api_route(static function () use ($adminValidatePermissions, $adminValidateUsername): void {
-    Auth::require('kelola.user');
+    Auth::requireRole('Ketua', 'Wakil');
 
     $body = Request::json();
     $nama = Input::requiredString($body, 'nama', 'Nama', 100);
     $username = $adminValidateUsername(Input::requiredString($body, 'username', 'Username', 50));
     $password = Input::requiredString($body, 'password', 'Password');
-    $labelRole = Input::optionalString($body, 'label_role', 30) ?? 'Admin';
+    $labelRole = 'Admin';
     $aktif = Input::boolean($body, 'aktif', true);
     $permissions = $adminValidatePermissions(Input::stringList($body, 'permissions') ?? []);
 
@@ -342,7 +342,7 @@ $router->post('/v1/admin/users', api_route(static function () use ($adminValidat
 }));
 
 $router->post('/v1/admin/users/{id}', api_route(static function (string $id) use ($adminValidatePermissions, $adminValidateUsername): void {
-    Auth::require('kelola.user');
+    Auth::requireRole('Ketua', 'Wakil');
 
     $targetId = (int) $id;
     $target = User::find($targetId);
@@ -377,7 +377,8 @@ $router->post('/v1/admin/users/{id}', api_route(static function (string $id) use
     }
 
     if (Input::has($body, 'label_role')) {
-        $fields['label_role'] = Input::requiredString($body, 'label_role', 'Label role', 30);
+        // Peran tidak bisa diubah dari panel; hanya Ketua dan Wakil yang punya peran khusus.
+        unset($body['label_role']);
     }
 
     if (Input::has($body, 'password')) {

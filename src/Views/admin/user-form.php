@@ -12,7 +12,6 @@ $selectedPermissions = admin_old_array('permissions', admin_user_permissions($ta
 $currentPermissions = admin_user_permissions($target);
 $name = admin_old('nama', (string) ($target['nama'] ?? ''));
 $username = admin_old('username', (string) ($target['username'] ?? ''));
-$role = admin_old('label_role', (string) ($target['label_role'] ?? 'Admin'));
 $aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : !empty($_SESSION['old']['aktif']);
 ?>
 <header class="page-head">
@@ -105,15 +104,13 @@ $aktif = !isset($_SESSION['old']) ? (int) ($target['aktif'] ?? 1) === 1 : !empty
                 </span>
             </label>
 
-            <label class="field">
-                <span class="field-label">PERAN <span class="req">WAJIB</span></span>
-                <select class="select" name="label_role" required>
-                    <?php foreach (ADMIN_ROLES as $option): ?>
-                        <option value="<?= e($option) ?>" <?= $role === $option ? 'selected' : '' ?>><?= e($option) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <span class="field-help">Peran hanya label tampilan. Akses tetap ditentukan izin di bawah.</span>
-            </label>
+            <div class="field">
+                <span class="field-label">PERAN</span>
+                <div class="fixed-value">Admin</div>
+                <span class="field-help">
+                    Akun baru selalu Admin. Hanya Ketua dan Wakil yang punya akses ke menu pengguna.
+                </span>
+            </div>
 
             <div class="field field-full">
                 <span class="field-label">STATUS AKUN <span class="req">WAJIB</span></span>

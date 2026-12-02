@@ -94,7 +94,10 @@ if ($currentStatusId > 0) {
 <dl class="meta-grid">
     <div class="meta-item">
         <dt class="meta-label">KODE PELACAKAN</dt>
-        <dd class="meta-value"><?= e($item['kode'] ?? '—') ?></dd>
+        <dd class="meta-value meta-copy">
+            <span id="kode-aspirasi"><?= e($item['kode'] ?? '—') ?></span>
+            <button class="btn btn-outline btn-sm" type="button" data-copy-target="kode-aspirasi">SALIN</button>
+        </dd>
     </div>
     <div class="meta-item">
         <dt class="meta-label">KATEGORI</dt>

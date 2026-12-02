@@ -75,7 +75,7 @@ $canToggle = $tahap === 'rilis' && can('toggle.publik');
         </select>
     </label>
 
-    <button class="btn btn-outline" type="submit">SARING</button>
+    <button class="btn btn-outline" type="submit">CARI</button>
 
     <?php if ($isFiltered): ?>
         <a class="filter-reset" href="/<?= e($tahap) ?>">RESET</a>
