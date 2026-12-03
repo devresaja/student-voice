@@ -178,9 +178,7 @@ $router->post('/v1/admin/aspirations/{id}/release', api_route(static function (s
     $statusId = Input::requiredInteger($body, 'status_id', 'Status');
     $status = StatusMaster::find($statusId);
 
-    if ($status === null || (int) $status['aktif'] !== 1) {
-        throw new ApiException('Status tidak valid atau tidak aktif.', 422);
-    }
+    api_assert_selectable_status($status);
 
     Aspiration::release((int) $row['id'], $statusId, (string) $status['nama'], Auth::user());
     $adminRespondAspiration((int) $row['id']);
@@ -199,9 +197,7 @@ $router->post('/v1/admin/aspirations/{id}/status', api_route(static function (st
     $statusId = Input::requiredInteger($body, 'status_id', 'Status');
     $status = StatusMaster::find($statusId);
 
-    if ($status === null || (int) $status['aktif'] !== 1) {
-        throw new ApiException('Status tidak valid atau tidak aktif.', 422);
-    }
+    api_assert_selectable_status($status);
 
     Aspiration::changeStatus(
         (int) $row['id'],
@@ -454,7 +450,7 @@ $router->post('/v1/admin/users/{id}', api_route(static function (string $id) use
 }));
 
 $router->get('/v1/admin/statuses', api_route(static function (): void {
-    Auth::require('ubah.status');
+    Auth::requireAny('ubah.status', 'kelola.master');
 
     $items = array_map('api_admin_status_payload', StatusMaster::all());
 

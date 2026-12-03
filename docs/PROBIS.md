@@ -1,326 +1,205 @@
-# STUDENT VOICE — Proses Bisnis (Probis) v3
+# Proses Bisnis
 
-Revisi setelah klarifikasi alur. Fokus: **aspirasi**. UI & stack nanti.
+Fokus: alur aspirasi dari dikirim sampai selesai, dan siapa boleh apa.
 
-## Perubahan dari v2
+## 1. Tiga tahap
 
-| v2 | v3 |
-|---|---|
-| 1 list admin + 2 flag | **3 list terpisah** (Masuk → Draft → Rilis) |
-| Status 4 (Diterima/Diproses/Selesai/Belum Dapat) | Status kerja hanya berlaku **setelah rilis**: Dikerjakan / Selesai / Ditunda / Dihentikan |
-| Tidak ada delete | Ada **delete per item** + **delete all** (pakai kode konfirmasi) |
-| Semua aspirasi punya status | Belum rilis = **belum punya status**, cuma tahap |
-
----
-
-## 1. Tiga List (dipisah, jangan digabung)
-
-| Tab | Isi | Bisa dihapus? | Tampil publik? |
+| Tahap | Isi | Bisa dihapus? | Tampil publik? |
 |---|---|---|---|
-| **1. Masuk** | Semua aspirasi baru dari pengirim | ✅ per item & delete all | ❌ |
-| **2. Draft** | Sudah dipilih rapat untuk dikerjakan | ✅ per item saja | ❌ |
-| **3. Rilis** | Sudah dirilis ke publik | ❌ (hanya hide/show) | ✅ via switch |
+| **Masuk** | Semua aspirasi baru | Ya, per item dan hapus semua | Tidak |
+| **Draft** | Sudah dipilih rapat untuk dikerjakan | Ya, per item dan hapus semua | Tidak |
+| **Rilis** | Sudah diumumkan | Tidak — hanya sembunyikan | Ya, lewat sakelar |
 
-List ini **tiga tahap kehidupan**, bukan tiga filter dari satu data. Item berpindah maju, tidak pernah mundur.
-
----
-
-## 2. Lifecycle
+Tiga tahap ini bukan filter dari satu daftar, tapi posisi item. Item hanya bergerak maju.
 
 ```
-PENGIRIM submit
-   ↓ dapat kode
-[MASUK]  ← semua aspirasi baru, belum dinilai
-   │
-   ├─ rapat internal tiap 2 minggu: pilih mana yang dikerjakan
-   │
-   ├─ TIDAK DIPILIH → tetap di tab Masuk
-   │                    └ bisa dihapus (per item / delete all)
-   │
-   └─ DIPILIH → [DRAFT]  ← sudah pasti dikerjakan, belum dirilis
-                  │
-                  ├─ bisa dihapus per item (batal pilih)
-                  │
-                  └─ dirilis → [RILIS]  ← tampil publik (bisa di-hide)
-                                 │ status kerja:
-                                 ├─ Dikerjakan
-                                 ├─ Selesai
-                                 ├─ Ditunda
-                                 └─ Dihentikan
+Pengirim kirim form
+   → dapat kode pelacakan
+[MASUK]  status: Dikirim
+   → rapat internal tiap 2 minggu
+   → tidak dipilih: tetap di Masuk, bisa dihapus
+   → dipilih: pindah ke [DRAFT]  status: Diterima
+        → dirilis: pindah ke [RILIS]  status: Dikerjakan / Selesai / Ditunda / Dihentikan
 ```
 
-**Aturan kunci:**
-- Item di tab Rilis **tidak bisa dihapus sama sekali**, hanya di-hide dari publik.
-- Hide ≠ delete. Item tetap ada, statusnya tetap jalan.
-- Mundur dari Rilis ke Draft: tidak ada. Kalau batal, pakai `Dihentikan`.
+Mundur dari Rilis ke Draft tidak ada. Kalau batal, pakai status **Dihentikan**.
 
----
+## 2. Status
 
-## 3. Aturan Delete
+Status berlaku sejak item masuk, bukan hanya setelah rilis. Dua status dipakai otomatis oleh sistem:
 
-### Delete per item (tab Masuk & Draft)
-- Konfirmasi biasa, sebut judul itemnya
-- Tercatat: siapa, kapan, alasan (opsional)
-
-### Delete all (HANYA tab Masuk)
-- Muncul dialog dengan **kode acak** yang harus diketik ulang → anti salah pencet
-- Menghapus **semua item di tab Masuk saja**
-- **Tidak pernah menyentuh Draft dan Rilis**
-
-> **Keputusan yang perlu dikonfirmasi:** delete all menghapus *semua* item di tab Masuk, atau hanya item yang *tidak dipilih* di rapat terakhir? Dua-duanya masuk akal, tapi hasilnya beda jauh.
-
-> **Saran:** data yang dihapus tetap disimpan (soft delete), hanya hilang dari list admin. Alasannya: kode tracking pengirim tidak mati mendadak, dan Ketua/Wakil masih bisa mengaudit apa yang dihapus. Kalau mau benar-benar hapus permanen, bilang.
-
----
-
-## 4. Status
-
-### Sebelum rilis — tidak ada "status", hanya tahap
-Pengirim yang lacak pakai kode akan lihat: **"Diterima — sedang ditinjau"**.
-
-### Setelah rilis — 4 status kerja
-
-| Status | Arti | Catatan |
+| Status | Kapan terisi | Bisa dipilih manual? |
 |---|---|---|
-| **Dikerjakan** | Sedang berjalan | |
-| **Selesai** | Tuntas | Sebaiknya wajib catatan publik |
-| **Ditunda** | Ditunda, belum tentu lanjut | Sebaiknya wajib alasan |
-| **Dihentikan** | Dibatalkan / tidak jadi | Wajib alasan |
+| **Dikirim** | Otomatis saat aspirasi dikirim | Tidak |
+| **Diterima** | Otomatis saat item dipindah ke Draft | Tidak |
+| **Dikerjakan** | Saat merilis atau mengubah status | Ya |
+| **Selesai** | Saat merilis atau mengubah status | Ya |
+| **Ditunda** | Saat mengubah status | Ya |
+| **Dihentikan** | Saat mengubah status | Ya |
 
-Status hanya bisa diubah admin. Divisi/PJ lapor ke admin secara langsung.
+Aturan:
 
----
+- **Dikirim, Diterima, Selesai** adalah status sistem. Namanya terkunci, tidak bisa dinonaktifkan, warnanya tetap bisa diubah.
+- **Dikirim** dan **Diterima** tidak pernah muncul di dropdown mana pun. Server juga menolak kalau id-nya dikirim langsung.
+- **Selesai** boleh dipilih dan selalu tampil paling bawah, karena itu aksi penutup.
+- Status kerja boleh ditambah admin. Status baru otomatis status biasa.
+- Status yang sudah dipakai item tidak bisa dihapus, hanya dinonaktifkan. Item lama tetap menampilkan statusnya.
 
-## 5. Form Aspirasi — 5 input saja
+Penyelesaian dihitung dari **nama status `Selesai`**. Tidak ada kolom kategori terpisah.
+
+## 3. Hapus
+
+### Per item
+
+Ada di tab Masuk dan Draft. Konfirmasi menyebut judul dan kode item. Aktornya tercatat di log.
+
+### Hapus semua
+
+Ada di tab Masuk dan Draft, hanya menghapus item di tab yang sedang dibuka. Alurnya:
+
+1. Admin menekan "Hapus semua".
+2. Muncul dialog berisi kode acak.
+3. Kode harus diketik ulang, berlaku 10 menit.
+4. Item di tab itu dihapus permanen.
+
+Item di tab Rilis tidak pernah tersentuh.
+
+### Konsekuensi
+
+Hapus bersifat **permanen**. Kode pelacakan pengirim langsung mati dan tidak ada penjelasan otomatis. Ini diterima supaya tidak ada keranjang sampah yang jadi beban.
+
+## 4. Form aspirasi
 
 | # | Field | Wajib | Catatan |
 |---|---|---|---|
-| 1 | Kategori | ✅ | Kritik / Saran / Harapan |
-| 2 | Judul | ✅ | singkat |
-| 3 | Isi aspirasi | ✅ | bebas |
-| 4 | Nama | ❌ | kosongkan = anonim |
-| 5 | Kelas / unit | ❌ | kosongkan = tidak diisi |
+| 1 | Kategori | Ya | Saran, Harapan, Kritik |
+| 2 | Judul | Ya | Singkat |
+| 3 | Isi | Ya | Bebas |
+| 4 | Nama | Tidak | Kosong = anonim |
+| 5 | Kelas / unit | Tidak | Kosong = tidak diisi |
 
-**Yang dihapus dari versi brief** (biar simpel):
-- Toggle anonim terpisah → cukup kosongkan nama
-- Field "solusi/harapan" → digabung ke isi
-- Penanda sensitif → dihapus (konsepnya sudah tidak jalan dengan 1 admin)
-- Upload file → memang tidak ada
+Kalau nama dikosongkan, sistem **tidak menyimpan identitas sama sekali** — bukan disimpan lalu disembunyikan.
 
-**Aturan:** kalau nama dikosongkan, sistem **tidak menyimpan identitas sama sekali** (bukan disimpan lalu disembunyikan).
+Setelah kirim, pengirim mendapat kode `SV-XXXX-XXXX` dan bisa memantau lewat halaman Lacak. Kode dibuat dari `random_bytes()`, bukan urutan id.
 
----
+## 5. Data per item
 
-## 6. Data per Item
+**Dari pengirim:** `kode`, `kategori`, `judul`, `isi`, `nama`, `kelas`, `tampil_nama`, `created_at`.
 
-**Dari pengirim**
-`kode` · `kategori` · `judul` · `isi` · `nama` · `kelas` · `tanggal_masuk`
+**Alur:** `tahap`, `drafted_at`, `released_at`, `tampil_publik`, `status_id`.
 
-**Alur kerja**
-`tahap` (masuk/draft/rilis/dihapus) · `tanggal_dipilih` · `tanggal_rilis` · `tampil_publik` (on/off) · `status_kerja` · `alasan`
+**Catatan:** `catatan_publik` (tampil di halaman Lacak) dan `catatan_internal` (hanya panel).
 
-**Catatan**
-`catatan_publik` (tampil di halaman lacak) · `catatan_internal` (admin & ketua/wakil saja)
+**Jejak:** baris di `aspiration_logs` — siapa, kapan, apa yang berubah.
 
-**Jejak**
-`riwayat_perubahan` (siapa, kapan, apa) · `dihapus_oleh` · `dihapus_pada`
+## 6. Izin dan peran
 
----
+Akses ditentukan **izin per user**, bukan per peran. Peran hanya label dan dipakai untuk dua hal khusus: mengelola pengguna dan melihat daftar pengguna.
 
-## 7. Hak Akses — per user, bukan per role
-
-Model berubah dari 3 role tetap menjadi **izin per user**. Role (Ketua / Wakil / Admin / Sekretaris) hanya label tampilan, tidak lagi menentukan akses.
-
-### Daftar izin (dari user)
+### Daftar izin
 
 | Izin | Arti |
 |---|---|
-| `lihat.masuk` | Melihat list Masuk |
-| `lihat.draft` | Melihat list Draft / Internal |
+| `lihat.masuk` | Membuka tab Masuk |
+| `lihat.draft` | Membuka tab Draft |
+| `lihat.rilis` | Membuka tab Rilis |
 | `pindah.draft` | Memindahkan item Masuk → Draft |
 | `pindah.rilis` | Merilis item Draft → Rilis |
 | `hapus.item` | Menghapus satu item |
 | `hapus.semua` | Menghapus semua item di tab aktif |
+| `ubah.status` | Mengubah status kerja |
+| `toggle.publik` | Menyembunyikan / menampilkan item rilis |
+| `catatan.internal` | Menulis catatan publik dan internal |
+| `lihat.user` | Melihat daftar pengguna |
+| `kelola.user` | Menambah dan mengubah pengguna |
+| `kelola.master` | Mengelola master status |
 
-### Izin yang dibutuhkan tapi belum disebut
+### Bawaan per peran
 
-Tanpa ini, layar tidak bisa berfungsi. Perlu dikonfirmasi:
+| Izin | Ketua | Wakil | Admin |
+|---|---|---|---|
+| lihat.masuk / draft / rilis | Ya | Ya | Ya |
+| pindah.draft / pindah.rilis | Ya | Ya | Ya |
+| hapus.item / hapus.semua | Ya | Ya | Ya |
+| ubah.status / toggle.publik / catatan.internal | Ya | Ya | Ya |
+| kelola.master | Ya | Ya | Ya |
+| lihat.user | Ya | Ya | Tidak |
+| kelola.user | Ya | Ya | Tidak |
 
-| Izin | Kenapa perlu |
-|---|---|
-| `lihat.rilis` | Tab Rilis ada, harus bisa dibuka |
-| `ubah.status` | Mengubah status kerja item rilis |
-| `toggle.publik` | Sakelar tampil/sembunyi |
-| `catatan.internal` | Menulis catatan internal |
-| `kelola.user` | Menambah & mengubah user |
-| `kelola.master` | Mengubah master data status |
+Bawaan ini titik awal, bukan aturan mati — izin tiap user bisa diatur sendiri.
 
-### Matriks usulan
+### Yang tidak bisa dilakukan siapa pun
 
-| Izin | Ketua | Wakil | Admin | Sekretaris |
-|---|---|---|---|---|
-| lihat.masuk | ✅ | ✅ | ✅ | ✅ |
-| lihat.draft | ✅ | ✅ | ✅ | ✅ |
-| lihat.rilis | ✅ | ✅ | ✅ | ✅ |
-| pindah.draft | ❌ | ❌ | ✅ | ❌ |
-| pindah.rilis | ❌ | ❌ | ✅ | ❌ |
-| hapus.item | ❌ | ❌ | ✅ | ❌ |
-| hapus.semua | ❌ | ❌ | ✅ | ❌ |
-| ubah.status | ❌ | ❌ | ✅ | ❌ |
-| toggle.publik | ❌ | ❌ | ✅ | ❌ |
-| catatan.internal | ❌ | ❌ | ✅ | ❌ |
-| kelola.user | ✅ | ❌ | ❌ | ❌ |
-| lihat.user | ✅ | ✅ | ❌ | ❌ |
-| kelola.master | ❌ | ❌ | ✅ | ❌ |
+- Mengubah izinnya sendiri.
+- Menonaktifkan akunnya sendiri.
+- Membuat sistem tanpa satu pun user aktif pemegang `kelola.user`.
 
-**Aturan akses pengguna (final):**
-- Hanya **Ketua** yang bisa menambah dan mengubah user.
-- Hanya **Ketua dan Wakil** yang bisa melihat daftar user.
-- Admin dan Sekretaris tidak melihat menu Pengguna sama sekali.
+## 7. Manajemen pengguna
 
-### Dua masalah yang harus ditutup
-
-**a. Escalation.** Kalau pemegang `kelola.user` bisa memberikan izin apa pun, dia bisa memberi dirinya `hapus.semua`. Minimal: hanya Ketua yang boleh mengelola user, dan tidak boleh mengubah izinnya sendiri.
-
-**b. Tidak ada yang bisa mengawasi hapus.** Dengan model baru, Ketua bisa diberi `hapus.item` juga. Kalau itu terjadi, tidak ada pihak yang tersisa untuk mengawasi. Sebaiknya izin hapus **tidak** diberikan ke Ketua/Wakil secara default.
-
----
-
-## 7b. Manajemen Pengguna
-
-Fungsi: tambah user, ubah user, atur izin, nonaktifkan.
-
-**Siapa boleh apa**
 | Aksi | Boleh |
 |---|---|
-| Tambah user | Ketua |
-| Ubah user / izin | Ketua |
-| Nonaktifkan user | Ketua |
+| Tambah user | Ketua, Wakil |
+| Ubah user dan izin | Ketua, Wakil |
+| Nonaktifkan user | Ketua, Wakil |
 | Lihat daftar user | Ketua, Wakil |
-| Lihat detail user | Ketua, Wakil (read-only untuk Wakil) |
+| Ubah akun Ketua | Ketua saja — Wakil ditolak |
 
-**Data per user**
-`nama` (wajib, nama orang — tampil di log) · `username` · `password` (hash) · `label_role` · `daftar_izin` · `aktif` · `dibuat_pada` · `terakhir_masuk`
+Aturan tambahan:
 
-Karena sekarang ada lebih dari satu admin, **nama wajib diisi** — tanpa itu log aktivitas tidak bisa dibaca ("admin mengubah status" tidak berarti apa-apa kalau ada 3 admin).
+- User baru selalu berperan **Admin**; peran tidak bisa diubah dari panel.
+- Password minimal 8 karakter, disimpan dengan `password_hash()`.
+- Nama wajib, karena dipakai di log aktivitas.
+- User tidak dihapus permanen, hanya dinonaktifkan, supaya riwayat audit tetap sah.
+- Menu Pengguna hanya muncul untuk Ketua dan Wakil.
 
-**Aturan**
-- User tidak bisa menghapus dirinya sendiri.
-- User nonaktif tidak bisa login, tapi riwayat auditnya tetap ada.
-- User **tidak dihapus permanen** — dinonaktifkan, supaya jejak audit tetap valid.
-- Mengubah izin tercatat di audit log.
-- Minimal satu user harus tetap punya `kelola.user`, kalau tidak sistem terkunci.
+## 8. Master status
 
----
+Admin dengan `kelola.master` mengelola daftar status.
 
-## 7c. Master Data Status
-
-Status kerja tidak lagi di-hardcode. Admin mengelola daftar status sendiri.
-
-**Data per status**
-`nama` · `warna` (hex badge) · `kategori_sistem` · `urutan` · `aktif`
-
-**`kategori_sistem` wajib ada.** Ini pemetaan ke makna yang dipakai perhitungan:
-
-| kategori_sistem | Dipakai untuk |
-|---|---|
-| `berjalan` | dihitung "masih diproses" |
-| `selesai` | pembilang persentase penyelesaian |
-| `ditunda` | dihitung terpisah |
-| `dihentikan` | dihitung terpisah |
-
-Tanpa kategori ini, halaman Transparansi tidak bisa menghitung persentase penyelesaian ketika admin menambah status baru seperti "Menunggu Anggaran".
-
-**Aturan**
-- Status default: Dikerjakan, Selesai, Ditunda, Dihentikan.
-- Status yang **sudah dipakai** item tidak bisa dihapus — hanya dinonaktifkan.
-- Status nonaktif tidak muncul di pilihan, tapi item lama tetap menampilkannya.
 - Nama status tidak boleh duplikat.
-- Mengubah status tercatat di audit log.
+- Status baru selalu status biasa, tidak bisa ditandai sistem.
+- Status sistem hanya bisa diubah warnanya.
+- Urutan tampil tidak diisi dari panel. Status sistem tampil lebih dulu, `Selesai` dipaksa paling akhir, sisanya mengikuti id.
 
----
+## 9. Log aktivitas
 
-## 7d. Akibat ke Layar Admin
-
-Setiap tombol sekarang bergantung pada izin:
-
-| Layar | Tanpa izin |
-|---|---|
-| Tombol "Hapus" di list | tidak tampil |
-| Tombol "Hapus semua" | tidak tampil |
-| Tombol "Ke Draft" | tidak tampil |
-| Tab Draft / Rilis | tetap tampil (lihat) tapi aksi hilang |
-| Menu Pengguna | tidak tampil di sidebar |
-| Menu Master Data | tidak tampil di sidebar |
-
-Penting: menyembunyikan tombol **bukan** pengamanan. Backend tetap harus menolak permintaan tanpa izin, karena URL bisa diakses langsung.
-
----
-
-## 7e. Log Aktivitas per Item
-
-Setiap aspirasi punya jejak sendiri. Bukan cuma log sistem global — log ini menempel di item dan bisa dibuka dari detailnya.
-
-**Yang dicatat**
+Setiap item punya jejak sendiri, bisa dibuka dari detailnya.
 
 | Aksi | Contoh entri |
 |---|---|
-| Dipindah ke Draft | "Ahmad Naufal memindahkan ke Draft · 26 Nov 2026 14:03" |
-| Dirilis | "Ahmad Naufal merilis ke publik · 28 Nov 2026 09:12" |
-| Visibility diubah | "Dwi Ramadhan menyembunyikan dari publik · 29 Nov 2026 10:40" |
-| Status kerja diubah | "Ahmad Naufal mengubah status: Dikerjakan → Selesai · 30 Nov 2026 16:20" |
-| Catatan publik ditambah | "Ahmad Naufal menambah catatan publik" |
-| Catatan internal diubah | "Ahmad Naufal mengubah catatan internal" |
-| Dihapus | "Ahmad Naufal menghapus item · alasan: duplikat" |
+| Masuk | "Pengirim mengirim aspirasi" |
+| Pindah ke Draft | "Ahmad Naufal memindahkan ke Draft" |
+| Rilis | "Ahmad Naufal merilis ke publik" |
+| Visibilitas | "Dwi Ramadhan menyembunyikan dari publik" |
+| Status | "Dikerjakan → Selesai" |
+| Catatan | "Ahmad Naufal menambah catatan publik" |
+| Hapus | "Ahmad Naufal menghapus item" |
 
-**Struktur data**
-`item_id` · `aksi` · `nilai_lama` · `nilai_baru` · `user_id` · `user_nama` · `waktu`
+Log **append only** — tidak pernah diubah atau dihapus. `user_nama` disimpan sebagai salinan saat aksi terjadi, jadi log lama tetap benar walau user dinonaktifkan atau namanya berubah.
 
-**Aturan**
-- Log **tidak bisa diedit atau dihapus** — append only.
-- `user_nama` disimpan **salinan** saat aksi terjadi. Kalau user dinonaktifkan atau namanya diubah, log lama tetap menampilkan nama saat itu.
-- Wajib tampil di halaman detail admin, bukan hanya di database.
-- Log untuk aksi hapus tetap tersimpan walau itemnya sudah hilang — disimpan terpisah dan bisa dilihat Ketua/Wakil.
+## 10. Halaman publik
 
-**Kenapa penting:** dengan banyak admin, "siapa yang mengubah" jadi pertanyaan utama saat ada masalah. Tanpa nama di log, jejaknya cuma "admin" dan tidak bisa dipertanggungjawabkan.
-
-
----
-
-## 8. Dampak ke Halaman Publik
-
-- **Transparansi dihitung dari item Rilis**, bukan dari semua yang masuk. Jadi angka tidak ikut goyang saat admin menghapus sampah.
-- Kategori transparansi: Kritik / Saran / Harapan.
-- Aspirasi yang di-hide tidak masuk hitungan publik tapi tetap tersimpan.
-
-> **Perubahan janji publik:** brief menulis *pemeriksaan awal maks 7 hari sekolah*. Sekarang ritmenya **rapat tiap 2 minggu**. Teks di website harus ikut menyesuaikan, kalau tidak pengirim akan mengeluh karena ekspektasinya beda.
-
----
-
-## 10. Update Keputusan (final)
-
-| Poin | Keputusan |
+| Halaman | Isi |
 |---|---|
-| Delete all | Ada di **tab Masuk dan Draft**. Hanya bisa menghapus item di tab yang sedang aktif. |
-| Delete | **Permanen**. Tidak ada keranjang sampah. |
-| Item Rilis | Tidak bisa dihapus sama sekali — hanya sakelar tampil/sembunyi. |
-| Nama tampilan publik | **Pilihan pengirim** di form, dengan info text. Bukan diputuskan admin. |
-| Konfirmasi balik ke pengirim | Tidak ada. Hold. |
+| Beranda | Ringkasan, angka terbit / selesai / persen selesai |
+| Lapor | Form aspirasi |
+| Lacak | Status dan catatan publik berdasarkan kode |
+| Aspirasi terbit | Daftar item rilis yang tampil |
+| Transparansi | Statistik dari item rilis |
+| Tentang | Penjelasan program |
 
-Konsekuensi yang perlu diterima:
-- Delete permanen berarti kode pelacakan pengirim mati tanpa penjelasan.
-- Risiko salah hapus harus ditutup dengan kode konfirmasi, bukan dengan kemampuan memulihkan.
-- Tidak ada penyeimbang eksternal selain catatan Ketua/Wakil — yang juga read-only.
+Aturan tampilan:
 
----
+- **Kritik tidak pernah muncul** di halaman publik mana pun: beranda, aspirasi terbit, transparansi.
+- Item yang disembunyikan tidak masuk hitungan publik, tapi tetap tersimpan.
+- Landing tidak menampilkan jumlah aspirasi masuk — hanya terbit, selesai, dan persen selesai.
+- Rata-rata hari dihitung dari `released_at - created_at`.
 
-## 9. Masih Terbuka
+## 11. Di luar scope
 
-1. **Delete all** → semua item di tab Masuk, atau hanya yang tidak dipilih?
-2. **Program kerja OSIS** → masih masuk scope? Kalau iya, siapa yang approve?
-3. **Pembina OSIS** → masih jadi role, atau di-drop?
-4. Kalau aspirasi dihapus, kode tracking pengirim → mati atau tampil "tidak dilanjutkan"?
-5. **Izin `lihat.rilis`, `ubah.status`, `toggle.publik`, `kelola.user`, `kelola.master`** → setuju ditambahkan?
-6. **Siapa boleh kelola user** → hanya Ketua, atau ada super admin terpisah?
-7. **Status dinamis** → boleh tambah status baru, atau hanya ubah warna & urutan?
-8. **Kategori sistem** di status → setuju dipakai, atau hitungan transparansi manual?
+- Program kerja OSIS.
+- Peran Pembina OSIS.
+- Upload lampiran.
+- Konfirmasi balik ke pengirim.
+- Notifikasi email.
+- Keranjang sampah / pemulihan item.

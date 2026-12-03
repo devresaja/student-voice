@@ -1,86 +1,136 @@
-# Arsitektur & Rencana Teknis
+# Arsitektur
 
 Stack: **PHP native + MySQL**. Tanpa framework, tanpa Composer, tanpa build step.
 
-## Prinsip
+## Dua bentuk runtime
 
-1. **Satu webroot.** Hanya `public/` yang bisa diakses lewat web. Kode, konfigurasi, dan data di luar itu.
-2. **Tanpa dependency eksternal.** Kalau sekolah perlu migrasi hosting, cukup copy folder + import SQL.
-3. **Izin ditegakkan di backend.** Menyembunyikan tombol bukan pengamanan.
-4. **Log append-only.** Riwayat tidak pernah diubah atau dihapus.
+| | Pengembangan | Deploy |
+|---|---|---|
+| Docroot | tiga: `landing/`, `admin/`, `api/` | satu: `htdocs/` |
+| Alamat | `:8000`, `:8001`, `:8002` | `/`, `/admin`, `/api` |
+| Pemanggilan API | HTTP (curl) | in-process |
+| Konfigurasi | `.env` | `config.php` |
+
+Kode sumbernya sama. Bedanya hanya di `API_MODE` dan folder mana yang dijadikan docroot.
 
 ## Struktur folder
 
 ```
-public/                 # webroot
-  index.php             # front controller, satu-satunya entry point
-  .htaccess             # rewrite ke index.php
-  assets/css|js|img/
+landing/            docroot situs publik
+  index.php         front controller + definisi rute
+  assets/
+  .htaccess         jadi .htaccess htdocs saat deploy
 
-app/
-  Core/
-    Router.php
-    Database.php        # PDO wrapper, prepared statement only
-    Auth.php            # login, session, password_hash
-    Guard.php           # cek izin per aksi
-    Request.php
-    Response.php
-    View.php
-  Controllers/
-    PublicController.php    # beranda, tentang, aspirasi terbit, transparansi
-    AspirationController.php # form, konfirmasi, simpan, lacak
-    AdminController.php      # dashboard
-    InboxController.php      # list masuk, draft, rilis
-    StatusController.php     # master data status
-    UserController.php       # kelola pengguna
-  Models/
-    Aspiration.php
-    AspirationLog.php
-    StatusMaster.php
-    User.php
-    Permission.php
-  Views/
-    layouts/
-    public/
-    admin/
+admin/              docroot panel
+  index.php         front controller + definisi rute
+  lib/admin.php     guard, helper view, daftar izin
+  pages/            satu berkas per layar
+  actions/          satu berkas per aksi POST
+  assets/
+  .htaccess
 
-config/
-  config.php            # base url, environment
-  database.php          # kredensial (jangan di commit)
+api/                docroot JSON API
+  index.php         entrypoint HTTP (header, CORS, OPTIONS)
+  handler.php       pembangun router, dipakai dua jalur
+  support.php       helper payload + pembungkus api_route()
+  routes/           public.php, auth.php, admin.php
+  .htaccess
 
-database/
-  schema.sql
-  seed.sql
+src/                kode bersama
+  bootstrap.php     config, session, header, konstanta BASE_URL
+  Core/             Router, Database, Auth, Csrf, RateLimit, View, Json, Url, Request
+  Models/           Aspiration, StatusMaster, User, ActivityLog
+  Support/          Env, helpers, ApiClient, LocalApi
+  Views/            landing/ dan admin/
 
-storage/
-  logs/
-  exports/
-  backup/
+database/           schema, seed, demo, migrations
+tools/              build-deploy.php, serve-build.php
+docs/               dokumen ini
+storage/logs/       log PHP
 ```
 
-## Skema data (rencana)
+## Alur permintaan
+
+Landing dan admin:
+
+```
+Apache/.htaccess → index.php → Router → pages/*.php → View::render()
+```
+
+API (HTTP langsung):
+
+```
+.htaccess → api/index.php → header + CORS → handler.php → Router → routes/*.php → Json
+```
+
+API (dipanggil panel):
+
+```
+admin/pages/x.php → ApiClient::get() → LocalApi::call() → handler.php → Router → Json
+                                      ↑ respons ditangkap, bukan dikirim
+```
+
+`LocalApi` menyetel `REQUEST_METHOD`, `REQUEST_URI`, `$_GET`, dan badan JSON sementara, menjalankan router yang sama, lalu mengembalikan hasilnya sebagai array. `Json::intercept()` yang membuat respons tidak langsung `exit`.
+
+## Base path
+
+`BASE_URL` diturunkan otomatis dari `dirname($_SERVER['SCRIPT_NAME'])`:
+
+| Entrypoint | `BASE_URL` |
+|---|---|
+| `htdocs/index.php` | `''` |
+| `htdocs/admin/index.php` | `/admin` |
+| `htdocs/api/index.php` | `/api` |
+
+Router membuang awalan itu sebelum mencocokkan rute, jadi semua rute tetap ditulis dari akar aplikasi (`/masuk`, `/v1/public/stats`).
+
+Tautan di HTML tidak ditulis ulang satu per satu. `View::render()` merender halaman, lalu `Url::rewriteHtml()` menggeser `href`, `action`, `src`, dan `data-action` yang diawali `/`. `Request::redirect()` memakai `Url::to()` untuk header `Location`.
+
+## Mode API
+
+| `API_MODE` | Perilaku |
+|---|---|
+| `http` (default) | `ApiClient` memanggil `API_BASE_URL` dengan curl, mengoper cookie sesi |
+| `local` | `ApiClient` menjalankan router API di proses yang sama |
+
+Hosting gratis memblokir permintaan keluar dari server, jadi deploy memakai `local`. Di mode ini tidak ada soket, tidak ada CORS, dan tidak ada masalah session lock.
+
+## Skema data
 
 ### `users`
+
 | Kolom | Tipe | Catatan |
 |---|---|---|
 | id | INT PK | |
-| nama | VARCHAR(100) | wajib — dipakai di log |
+| nama | VARCHAR(100) | wajib, dipakai di log |
 | username | VARCHAR(50) | unik |
 | password_hash | VARCHAR(255) | `password_hash()` |
-| label_role | VARCHAR(30) | label tampilan saja |
+| label_role | VARCHAR(30) | `Ketua` / `Wakil` / `Admin` |
 | aktif | TINYINT | nonaktif, bukan dihapus |
-| created_at | DATETIME | |
+| failed_attempts | INT | penghitung salah password |
+| locked_until | DATETIME NULL | kunci sementara per akun |
 | last_login_at | DATETIME NULL | |
+| created_at / updated_at | DATETIME | |
 
 ### `user_permissions`
+
+PK gabungan `(user_id, permission)`, cascade saat user dihapus. Daftar izin ada di bawah.
+
+### `status_master`
+
 | Kolom | Tipe | Catatan |
 |---|---|---|
-| user_id | INT FK | |
-| permission | VARCHAR(40) | mis. `hapus.semua` |
+| id | INT PK | |
+| nama | VARCHAR(50) | unik |
+| warna | CHAR(7) | hex badge |
+| urutan | INT | urutan tampil; tidak diisi dari panel |
+| aktif | TINYINT | |
+| sistem | TINYINT | 1 = status bawaan alur |
 
-PK gabungan `(user_id, permission)`.
+Status sistem: **Dikirim**, **Diterima**, **Selesai**. Nama terkunci, warna bebas, tidak bisa dinonaktifkan.
 
 ### `aspirations`
+
 | Kolom | Tipe | Catatan |
 |---|---|---|
 | id | BIGINT PK | internal, tidak pernah tampil di URL |
@@ -88,47 +138,27 @@ PK gabungan `(user_id, permission)`.
 | kategori | ENUM | kritik / saran / harapan |
 | judul | VARCHAR(150) | |
 | isi | TEXT | |
-| nama | VARCHAR(100) NULL | null = anonim |
+| nama | VARCHAR(100) NULL | NULL = anonim, bukan disembunyikan |
 | kelas | VARCHAR(50) NULL | |
 | tampil_nama | TINYINT | pilihan pengirim |
 | tahap | ENUM | masuk / draft / rilis |
 | tampil_publik | TINYINT | default 0 |
-| status_id | INT FK NULL | hanya terisi setelah rilis |
-| created_at | DATETIME | |
-| drafted_at | DATETIME NULL | |
-| released_at | DATETIME NULL | |
-| deleted_at | DATETIME NULL | hard delete → tetap catat di log |
+| status_id | INT FK NULL | terisi sejak item masuk |
+| catatan_publik / catatan_internal | TEXT NULL | dipisah kolom, bukan tabel |
+| created_at / drafted_at / released_at | DATETIME | |
+| deleted_at / deleted_by | NULL | disiapkan untuk soft delete, belum dipakai |
+
+`deleted_at` dan `deleted_by` sengaja dibiarkan: query sudah menyaring `deleted_at IS NULL`, jadi kalau nanti hapus diubah jadi soft delete, tidak perlu mengubah query. Untuk sekarang hapus tetap permanen.
 
 ### `aspiration_logs`
-| Kolom | Tipe | Catatan |
-|---|---|---|
-| id | BIGINT PK | |
-| aspiration_id | BIGINT | tetap ada walau item dihapus |
-| aksi | VARCHAR(40) | |
-| nilai_lama | VARCHAR(100) NULL | |
-| nilai_baru | VARCHAR(100) NULL | |
-| user_id | INT NULL | sistem = null |
-| user_nama | VARCHAR(100) | **salinan** saat aksi terjadi |
-| created_at | DATETIME | |
 
-Append only. Tidak ada UPDATE/DELETE pada tabel ini.
+`aspiration_id`, `aksi`, `nilai_lama`, `nilai_baru`, `user_id`, `user_nama`, `created_at`.
 
-### `status_master`
-| Kolom | Tipe | Catatan |
-|---|---|---|
-| id | INT PK | |
-| nama | VARCHAR(50) | unik |
-| warna | CHAR(7) | hex badge |
-| kategori_sistem | ENUM | berjalan / selesai / ditunda / dihentikan |
-| urutan | INT | |
-| aktif | TINYINT | |
+Append only. **Tidak ada foreign key** ke `aspirations` — log harus tetap hidup walau itemnya sudah dihapus. `user_nama` adalah salinan saat aksi terjadi.
 
-`kategori_sistem` wajib — dipakai menghitung persentase penyelesaian di halaman transparansi.
+### `rate_limits`
 
-### `notes`
-Catatan publik dan internal dipisah kolom, bukan tabel terpisah, supaya tidak bisa tertukar saat query:
-
-`aspirations.catatan_publik TEXT NULL` · `aspirations.catatan_internal TEXT NULL`
+`bucket` (PK), `hits`, `window_start`. Dipakai bersama oleh landing, panel, dan API.
 
 ## Daftar izin
 
@@ -148,19 +178,15 @@ lihat.user
 kelola.master
 ```
 
-Cek di satu tempat (`Guard::can($izin)`), dipanggil di setiap controller sebelum aksi.
+Ditegakkan di server lewat `Auth::require()` (API) dan `admin_guard()` / `admin_guard_any()` (panel). Menyembunyikan tombol bukan pengamanan.
 
-## Keamanan minimum
+## Keamanan dasar
 
-- `password_hash()` / `password_verify()`
-- PDO prepared statement di semua query
-- Kode pelacakan: `random_bytes()` → base32, bukan urutan ID
-- Rate limit form & endpoint lacak (per IP)
-- Session `httponly`, `secure`, `samesite=lax`
-- CSRF token di semua form
-- Escape output dengan `htmlspecialchars()`
-- `.env`/config di luar webroot
-
-## Yang harus diputuskan sebelum coding
-
-Lihat [`KEPUTUSAN.md`](KEPUTUSAN.md).
+- `password_hash()` / `password_verify()` bcrypt.
+- PDO prepared statement di semua query; nama kolom dinamis diambil dari allowlist.
+- Kode pelacakan dari `random_bytes()`, alfabet base32, format `SV-XXXX-XXXX`.
+- CSRF token di semua form POST (`Csrf::verify()`); token kosong ditolak.
+- Cookie `HttpOnly`, `SameSite=Lax`, `Secure` mengikuti `SESSION_SECURE`.
+- Rate limit per IP disimpan di tabel `rate_limits`.
+- Header `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- Konfigurasi tidak pernah berada di luar kendali: `.env` diabaikan git, `.htaccess` menolak `config.php`, `src/`, dan berkas SQL.

@@ -123,6 +123,22 @@ final class Auth
             return;
         }
 
+        self::deny($permission);
+    }
+
+    public static function requireAny(string ...$permissions): void
+    {
+        foreach ($permissions as $permission) {
+            if (self::can($permission)) {
+                return;
+            }
+        }
+
+        self::deny(implode(' / ', $permissions));
+    }
+
+    private static function deny(string $permission): void
+    {
         if (self::$deniedHandler !== null) {
             (self::$deniedHandler)($permission);
         }

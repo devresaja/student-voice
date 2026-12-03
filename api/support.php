@@ -153,6 +153,23 @@ function api_stage_permission(string $tahap): string
     return 'lihat.' . $tahap;
 }
 
+/**
+ * Dikirim dan Diterima terjadi otomatis di alur, jadi tidak boleh dipilih
+ * manual walau id-nya dikirim langsung ke API.
+ */
+function api_assert_selectable_status(?array $status): void
+{
+    if ($status === null || (int) ($status['aktif'] ?? 0) !== 1) {
+        throw new ApiException('Status tidak valid atau tidak aktif.', 422);
+    }
+
+    $nama = mb_strtolower((string) ($status['nama'] ?? ''));
+
+    if ((int) ($status['sistem'] ?? 0) === 1 && $nama !== 'selesai') {
+        throw new ApiException('Status sistem tidak bisa dipilih manual.', 422);
+    }
+}
+
 function api_admin_status_payload(array $row): array
 {
     return [

@@ -2,7 +2,7 @@
 
 Platform aspirasi digital SMK MedikaCom. Siswa, guru, dan tenaga kependidikan menyampaikan aspirasi tanpa akun; OSIS mengelolanya lewat panel admin.
 
-**Status: dalam pengerjaan.** Fondasi repo sudah ada, fitur dikerjakan per bagian.
+**Status: selesai dan siap deploy.** Semua alur utama sudah berjalan di lokal; paket deploy sudah diuji sebagai satu docroot.
 
 ## Stack
 
@@ -12,22 +12,34 @@ PHP 8.1+ tanpa framework, MySQL 8 / MariaDB 10.6+, tanpa Composer, tanpa build s
 
 ```
 landing/        docroot situs publik
-admin/          docroot panel admin
+admin/          docroot panel
 api/            docroot JSON API
 src/            kode bersama
-  Core/         Router, Database, Auth, Csrf, RateLimit, View, Json
-  Support/      Env, helpers
-  Views/        template PHP
-database/       schema.sql, seed.sql
-docs/           probis, arsitektur, keputusan, prototype
-storage/        log & export (di luar webroot)
+  Core/         Router, Database, Auth, Csrf, RateLimit, View, Json, Url, Request
+  Models/       Aspiration, StatusMaster, User, ActivityLog
+  Support/      Env, helpers, ApiClient, LocalApi
+  Views/        template landing dan admin
+database/       schema.sql, seed.sql, demo.sql, migrations/
+tools/          build-deploy.php, serve-build.php
+docs/           probis, arsitektur, kontrak API, keputusan, keamanan, prototype
+storage/logs/   log PHP
 ```
 
-Tiga docroot terpisah supaya nanti bisa dipisah per subdomain tanpa mengubah kode.
+Tiga docroot terpisah saat pengembangan. Saat deploy ketiganya digabung jadi **satu docroot** dengan pemisahan path:
+
+```
+/         landing
+/admin    panel
+/api      API
+```
 
 ## Menjalankan lokal
 
-Butuh PHP 8.1+ dan MySQL yang jalan.
+Butuh PHP 8.1+ dan MySQL yang berjalan.
+
+Cara cepat di Windows: jalankan `start.bat`. Skrip itu menyalakan MySQL dan tiga server sekaligus.
+
+Manual:
 
 ```bash
 cp .env.example .env
@@ -35,8 +47,6 @@ mysql -u root -p -e "CREATE DATABASE student_voice CHARACTER SET utf8mb4"
 mysql -u root -p student_voice < database/schema.sql
 mysql -u root -p student_voice < database/seed.sql
 ```
-
-Tiga server, tiga port:
 
 ```bash
 php -S localhost:8000 -t landing landing/index.php
@@ -46,90 +56,65 @@ php -S localhost:8002 -t api     api/index.php
 
 Akun seed: `ketua.osis`, `wakil.osis`, `admin.osis` — password `admin123`. Ganti sebelum dipakai.
 
+## Deploy
+
+Panduan lengkap: [`PANDUAN-DEPLOY.md`](PANDUAN-DEPLOY.md).
+
+Ringkasnya:
+
+```bash
+php tools/build-deploy.php
+```
+
+Menghasilkan `build/htdocs/` (isi yang diunggah ke `htdocs` hosting), `build/database/setup.sql` (impor sekali lewat phpMyAdmin), dan salinan panduan. Versi zip: `dist/student-voice-deploy.zip`.
+
+Di hosting, panel memanggil API **di dalam proses** (`API_MODE=local`) karena hosting gratis memblokir permintaan keluar dari server.
+
 ## API
 
-Base: `http://localhost:8002/v1`. Semua respons memakai amplop:
+Base lokal: `http://localhost:8002/v1`. Di deploy: `https://domain/api/v1`.
+
+Semua respons memakai amplop:
 
 ```json
 { "ok": true, "data": {} }
 { "ok": false, "error": "pesan" }
 ```
 
-Autentikasi admin memakai session cookie `sv_session` (bukan token). Frontend di port lain harus mengirim request dengan `credentials: "include"`; origin yang diizinkan diatur lewat `CORS_ALLOWED_ORIGINS`.
+Autentikasi panel memakai session cookie `sv_session` (bukan token). Rate limit:
 
-### Endpoint publik
-
-| Endpoint | Keterangan |
+| Aksi | Batas |
 |---|---|
-| `POST /aspirations` | Buat aspirasi (`saran`/`harapan`). Rate limit 3 per IP per jam. Mengembalikan `{ kode }`. |
-| `GET /aspirations/track/{kode}` | Snapshot publik berdasarkan kode. Tanpa identitas, catatan internal, atau nama pelaku log. |
-| `GET /public/aspirations?kategori=&page=` | Hanya item `rilis`, `tampil_publik=1`, kategori selain `kritik`. 12 item per halaman. |
-| `GET /public/stats` | Statistik dari item rilis yang tampil; `kritik` tidak dihitung. |
+| Login | 20 percobaan / 5 menit per IP, plus kunci 60 menit per akun setelah 5 salah password |
+| Kirim aspirasi | 60 / jam per IP |
 
-Kode pelacakan dibuat dari `random_bytes()` dengan alfabet base32, format `SV-XXXX-XXXX`. Kalau `nama` kosong, kolom `nama` disimpan `NULL` (anonim), bukan disimpan lalu disembunyikan.
-
-### Endpoint autentikasi
-
-| Endpoint | Keterangan |
-|---|---|
-| `POST /auth/login` | Body `username`, `password`. Rate limit 5 percobaan per IP per 5 menit. |
-| `POST /auth/logout` | Hapus sesi. |
-| `GET /auth/me` | `{ user: { id, nama, username, label_role }, permissions: [] }`. |
-
-### Endpoint admin
-
-Semua endpoint admin memerlukan sesi aktif dan izin yang sesuai; `Auth::require()` menolak dengan `401` (belum masuk) atau `403` (izin kurang).
-
-| Endpoint | Izin |
-|---|---|
-| `GET /admin/summary` | salah satu `lihat.*` |
-| `GET /admin/aspirations?tahap=&q=&kategori=` | `lihat.masuk` / `lihat.draft` / `lihat.rilis` |
-| `GET /admin/aspirations/{id}` | izin lihat sesuai tahap item |
-| `POST /admin/aspirations/{id}/to-draft` | `pindah.draft` |
-| `POST /admin/aspirations/{id}/release` (body `status_id`) | `pindah.rilis` |
-| `POST /admin/aspirations/{id}/status` (body `status_id`) | `ubah.status` |
-| `POST /admin/aspirations/{id}/visibility` (body `tampil_publik`) | `toggle.publik` |
-| `POST /admin/aspirations/{id}/notes` (body `catatan_publik`, `catatan_internal`) | `catatan.internal` |
-| `POST /admin/aspirations/{id}/delete` | `hapus.item` |
-| `GET /admin/aspirations/trash-code?tahap=masuk\|draft` | `hapus.semua` |
-| `POST /admin/aspirations/trash-all` (body `tahap`, `kode_konfirmasi`) | `hapus.semua` |
-| `GET /admin/users` | `lihat.user` |
-| `POST /admin/users` | `kelola.user` |
-| `POST /admin/users/{id}` | `kelola.user` |
-| `GET /admin/statuses` | `ubah.status` |
-| `POST /admin/statuses` | `kelola.master` |
-| `POST /admin/statuses/{id}` | `kelola.master` |
-
-`GET /admin/aspirations/trash-code` adalah endpoint pendukung di luar kontrak: ia membuat kode konfirmasi acak (berlaku 10 menit) yang harus dikirim ulang ke `trash-all`. Tanpa endpoint ini UI tidak punya kode untuk ditampilkan.
-
-Aturan yang ditegakkan server:
-
-- `trash-all` hanya untuk tahap `masuk` dan `draft`, dan kode konfirmasi harus cocok dengan sesi.
-- Item `rilis` tidak bisa dihapus lewat endpoint mana pun.
-- `release` hanya dari `draft`, wajib `status_id` aktif yang valid.
-- Perubahan status dan visibilitas hanya untuk item `rilis`.
-- Setiap mutasi aspirasi menulis baris baru ke `aspiration_logs`; `user_nama` adalah salinan saat aksi terjadi. Aksi yang dipakai: `created`, `to_draft`, `release`, `status`, `visibility`, `notes`, `delete`.
-- Pengguna tidak bisa mengubah izinnya sendiri atau menonaktifkan akunnya sendiri.
-- Perubahan izin ditolak kalau membuat tidak ada user aktif yang memegang `kelola.user`.
-
-### Catatan implementasi
-
-- `rata_hari` pada `/public/stats` adalah rata-rata `DATEDIFF(released_at, created_at)` item rilis yang tampil, dibulatkan satu desimal.
-- Daftar admin mengembalikan `{ items, total }`; daftar pengguna dan status juga memakai bentuk yang sama.
-- Endpoint API memakai JSON dan session cookie. CSRF token form tidak dipakai di API karena kontrak membekukan body JSON; cookie memakai `HttpOnly` dan `SameSite=Lax`.
-
-Detail kontrak lengkap: [`docs/API.md`](docs/API.md).
+Kontrak lengkap: [`docs/API.md`](docs/API.md).
 
 ## Aturan produk
 
-- Aspirasi masuk lewat form publik, dapat kode pelacakan, lalu masuk daftar admin.
-- Tiga tahap: **Masuk** → **Draft** → **Rilis**. Item hanya berjalan maju.
+- Aspirasi masuk lewat form publik, dapat kode pelacakan `SV-XXXX-XXXX`, lalu masuk tab **Masuk**.
+- Tiga tahap: **Masuk → Draft → Rilis**. Hanya maju.
+- Status bawaan: **Dikirim** dan **Diterima** terjadi otomatis; **Dikerjakan**, **Selesai**, **Ditunda**, **Dihentikan** dipilih admin.
+- **Selesai** adalah status sistem yang tetap bisa dipilih dan selalu tampil paling akhir.
 - Item rilis tidak bisa dihapus, hanya disembunyikan.
 - Kategori **Kritik** hanya untuk internal OSIS; tidak pernah tampil di halaman publik.
-- Hak akses per user, bukan per role. Hanya Ketua yang bisa mengelola pengguna.
-- Setiap perubahan status tercatat di `aspiration_logs` beserta nama pelaku.
+- Hak akses per user. Ketua dan Wakil mengelola pengguna; Wakil tidak bisa mengubah akun Ketua.
+- Setiap perubahan tercatat di `aspiration_logs` beserta nama pelaku.
 
-Detail lengkap: [`docs/PROBIS.md`](docs/PROBIS.md).
+Detail: [`docs/PROBIS.md`](docs/PROBIS.md).
+
+## Dokumentasi
+
+| Berkas | Isi |
+|---|---|
+| [`docs/PROBIS.md`](docs/PROBIS.md) | Alur bisnis, status, izin, aturan tiap layar |
+| [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md) | Struktur kode, alur permintaan, skema data |
+| [`docs/API.md`](docs/API.md) | Kontrak endpoint dan aturan yang ditegakkan server |
+| [`docs/KEPUTUSAN.md`](docs/KEPUTUSAN.md) | Keputusan yang mengikat + yang masih terbuka |
+| [`docs/SECURITY-AUDIT.md`](docs/SECURITY-AUDIT.md) | Hasil review keamanan dan sisa catatan |
+| [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md) | Page Figma, arah visual, dan logo |
+| [`PANDUAN-DEPLOY.md`](PANDUAN-DEPLOY.md) | Langkah deploy ke hosting gratis |
+| [`AGENTS.md`](AGENTS.md) | Konvensi kode dan aturan kerja di repo ini |
 
 ## Prototype
 
