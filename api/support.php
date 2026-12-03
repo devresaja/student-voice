@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use App\Core\ApiException;
 use App\Core\Json;
+use App\Support\LocalApiHalt;
 
 function api_route(callable $handler): callable
 {
     return static function (...$params) use ($handler): void {
         try {
             $handler(...$params);
+        } catch (LocalApiHalt $e) {
+            // Respons sudah ditangkap pemanggil in-process, bukan error.
+            throw $e;
         } catch (ApiException $e) {
             Json::error($e->getMessage(), $e->status());
         } catch (\Throwable $e) {

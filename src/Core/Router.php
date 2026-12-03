@@ -48,6 +48,15 @@ final class Router
     {
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
+
+        // Aplikasi bisa berada di subfolder (/admin, /api): buang dulu
+        // awalannya supaya pola rute tetap ditulis dari akar aplikasi.
+        $prefix = defined('BASE_URL') ? BASE_URL : '';
+
+        if ($prefix !== '' && ($uri === $prefix || str_starts_with($uri, $prefix . '/'))) {
+            $uri = substr($uri, strlen($prefix));
+        }
+
         $uri = trim($uri, '/');
 
         foreach ($this->routes as $route) {

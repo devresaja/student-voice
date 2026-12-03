@@ -12,7 +12,13 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
-require __DIR__ . '/../src/bootstrap.php';
+$srcDir = __DIR__ . '/src';
+
+if (!is_file($srcDir . '/bootstrap.php')) {
+    $srcDir = __DIR__ . '/../src';
+}
+
+require $srcDir . '/bootstrap.php';
 
 use App\Core\Csrf;
 use App\Core\RateLimit;

@@ -20,13 +20,15 @@ final class View
         require $file;
         $content = ob_get_clean();
 
+        ob_start();
+
         if ($layout === null) {
             echo $content;
-
-            return;
+        } else {
+            $layoutFile = BASE_PATH . '/src/Views/' . $layout . '.php';
+            require $layoutFile;
         }
 
-        $layoutFile = BASE_PATH . '/src/Views/' . $layout . '.php';
-        require $layoutFile;
+        echo Url::rewriteHtml((string) ob_get_clean());
     }
 }

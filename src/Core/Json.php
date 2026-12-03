@@ -6,8 +6,26 @@ namespace App\Core;
 
 final class Json
 {
+    /** @var callable|null */
+    private static $interceptor = null;
+
+    /**
+     * Dipakai pemanggilan API in-process: alih-alih mengirim respons lalu
+     * exit, respons diserahkan ke pemanggil.
+     */
+    public static function intercept(?callable $interceptor): void
+    {
+        self::$interceptor = $interceptor;
+    }
+
     public static function send(mixed $data, int $status = 200): void
     {
+        if (self::$interceptor !== null) {
+            (self::$interceptor)($data, $status);
+
+            return;
+        }
+
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

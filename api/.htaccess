@@ -1,0 +1,19 @@
+# Front controller API.
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Berkas bantu hanya dipakai lewat include.
+<FilesMatch "^(handler|support)\.php$">
+    Require all denied
+</FilesMatch>

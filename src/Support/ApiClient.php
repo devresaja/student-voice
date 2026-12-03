@@ -15,18 +15,28 @@ final class ApiClient
 
     public static function get(string $path, array $query = []): array
     {
-        $url = self::base() . '/' . ltrim($path, '/');
+        $path = '/' . ltrim($path, '/');
 
         if ($query !== []) {
-            $url .= '?' . http_build_query($query);
+            $path .= '?' . http_build_query($query);
         }
 
-        return self::request('GET', $url);
+        if (LocalApi::enabled()) {
+            return LocalApi::call('GET', '/v1' . $path);
+        }
+
+        return self::request('GET', self::base() . $path);
     }
 
     public static function post(string $path, array $body = []): array
     {
-        return self::request('POST', self::base() . '/' . ltrim($path, '/'), $body);
+        $path = '/' . ltrim($path, '/');
+
+        if (LocalApi::enabled()) {
+            return LocalApi::call('POST', '/v1' . $path, $body);
+        }
+
+        return self::request('POST', self::base() . $path, $body);
     }
 
     private static function request(string $method, string $url, ?array $body = null): array

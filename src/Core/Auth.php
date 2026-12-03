@@ -112,7 +112,7 @@ final class Auth
         return $user !== null && in_array($permission, $user['permissions'], true);
     }
 
-    public static function onDenied(callable $handler): void
+    public static function onDenied(?callable $handler): void
     {
         self::$deniedHandler = $handler;
     }

@@ -12,14 +12,13 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
-require __DIR__ . '/../src/bootstrap.php';
+$srcDir = __DIR__ . '/src';
 
-use App\Core\Auth;
-use App\Core\Database;
-use App\Core\Json;
-use App\Core\Router;
+if (!is_file($srcDir . '/bootstrap.php')) {
+    $srcDir = __DIR__ . '/../src';
+}
 
-require __DIR__ . '/support.php';
+require $srcDir . '/bootstrap.php';
 
 header('X-Content-Type-Options: nosniff');
 
@@ -42,34 +41,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     exit;
 }
 
-Auth::onDenied(static function (string $permission): void {
-    if (Auth::user() === null) {
-        Json::error('Silakan masuk terlebih dahulu.', 401);
-    }
-
-    Json::error('Akses ditolak.', 403);
-});
-
-$router = new Router();
-
-$router->get('/v1/health', static function (): void {
-    $status = 'ok';
-
-    try {
-        Database::connection()->query('SELECT 1');
-    } catch (\Throwable $e) {
-        $status = 'database_unreachable';
-    }
-
-    Json::send(['ok' => $status === 'ok', 'status' => $status, 'time' => date('c')]);
-});
-
-require __DIR__ . '/routes/public.php';
-require __DIR__ . '/routes/auth.php';
-require __DIR__ . '/routes/admin.php';
-
-$router->fallback(static function (): void {
-    Json::error('Endpoint tidak ditemukan.', 404);
-});
+$router = require __DIR__ . '/handler.php';
 
 $router->dispatch();

@@ -30,4 +30,22 @@ final class Env
             putenv("{$key}={$value}");
         }
     }
+
+    /**
+     * Isi environment dari array, dipakai config.php di hosting
+     * yang tidak boleh menyimpan .env di dalam docroot.
+     */
+    public static function set(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            if (!is_string($key) || $key === '' || $value === null || $value === '') {
+                continue;
+            }
+
+            $value = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+
+            $_ENV[$key] = $value;
+            putenv("{$key}={$value}");
+        }
+    }
 }

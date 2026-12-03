@@ -9,6 +9,24 @@ require BASE_PATH . '/src/Support/helpers.php';
 
 App\Support\Env::load(BASE_PATH . '/.env');
 
+// Hosting gratis tidak mengizinkan berkas di atas docroot, jadi di sana
+// konfigurasi ikut docroot sebagai config.php yang mengembalikan array.
+$configFile = BASE_PATH . '/config.php';
+
+if (is_file($configFile)) {
+    $config = require $configFile;
+
+    if (is_array($config)) {
+        App\Support\Env::set($config);
+    }
+}
+
+// Aplikasi jalan di akar domain (landing) atau subfolder (/admin, /api).
+// Diturunkan dari lokasi front controller supaya tidak perlu diatur manual.
+$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
+
+define('BASE_URL', in_array($scriptDir, ['/', '.', ''], true) ? '' : rtrim($scriptDir, '/'));
+
 date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 
 spl_autoload_register(static function (string $class): void {

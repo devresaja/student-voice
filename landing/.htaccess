@@ -1,0 +1,22 @@
+# Front controller landing. Diunggah ke htdocs sebagai .htaccess.
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # /admin dan /api punya aturan sendiri di foldernya.
+    RewriteRule ^(admin|api)(/|$) - [L]
+
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Berkas internal: jangan pernah bisa diunduh.
+<FilesMatch "^(config\.php|\.env.*|.*\.sql|.*\.md|.*\.log|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>
