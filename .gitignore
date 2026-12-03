@@ -25,3 +25,4 @@ Thumbs.db
 
 # Hasil build deploy
 /build/
+/dist/

@@ -3,16 +3,19 @@
 declare(strict_types=1);
 
 /**
- * Menyusun paket deploy: satu docroot berisi landing di akar, panel di
- * /admin, dan API di /api. Jalankan dari akar repo:
+ * Menyusun paket deploy:
  *
  *     php tools/build-deploy.php
  *
- * Hasilnya di build/htdocs, siap diunggah apa adanya ke htdocs hosting.
+ * Hasilnya di build/:
+ *   htdocs/          isi yang diunggah ke htdocs hosting
+ *   database/        setup.sql untuk phpMyAdmin
+ *   PANDUAN-DEPLOY.md
  */
 
 $root = dirname(__DIR__);
-$out = $root . '/build/htdocs';
+$build = $root . '/build';
+$out = $build . '/htdocs';
 
 function copyTree(string $from, string $to): void
 {
@@ -91,7 +94,7 @@ function readEnvFile(string $path): array
     return $values;
 }
 
-wipe($out);
+wipe($build);
 mkdir($out, 0775, true);
 
 copyTree($root . '/landing', $out);
@@ -142,14 +145,45 @@ $lines[] = '';
 
 file_put_contents($out . '/config.php', implode("\n", $lines));
 
+// Satu berkas impor: aman dijalankan dua kali, jadi tidak bingung
+// kalau tombol import sempat ditekan lagi.
+$schema = (string) file_get_contents($root . '/database/schema.sql');
+$seed = (string) file_get_contents($root . '/database/seed.sql');
+
+$schema = (string) preg_replace('/^CREATE TABLE /m', 'CREATE TABLE IF NOT EXISTS ', $schema);
+$seed = (string) preg_replace('/^INSERT INTO /m', 'INSERT IGNORE INTO ', $seed);
+
+$setup = implode("\n", [
+    '-- Student Voice - setup database',
+    '--',
+    '-- Cara pakai:',
+    '--   1. Buka phpMyAdmin, pilih database yang sudah dibuat hosting.',
+    '--   2. Tab Import, pilih berkas ini, lalu Go.',
+    '--',
+    '-- Aman diimpor ulang: tabel tidak dibuat dua kali dan data tidak',
+    '-- menjadi ganda. Akun bawaan: ketua.osis / wakil.osis / admin.osis,',
+    '-- semuanya berpassword admin123. Ganti setelah bisa masuk.',
+    '',
+    $schema,
+    '',
+    $seed,
+    '',
+]);
+
+mkdir($build . '/database', 0775, true);
+file_put_contents($build . '/database/setup.sql', $setup);
+
+copy($root . '/PANDUAN-DEPLOY.md', $build . '/PANDUAN-DEPLOY.md');
+
 $bytes = 0;
 
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($out, FilesystemIterator::SKIP_DOTS)) as $file) {
     $bytes += $file->getSize();
 }
 
-printf("Paket siap: %s\n", $out);
+printf("Paket siap: %s\n", $build);
 printf("Berkas    : %d\n", iterator_count(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($out, FilesystemIterator::SKIP_DOTS))));
 printf("Ukuran    : %.1f KB\n", $bytes / 1024);
 printf("\nSebelum unggah, sesuaikan DB_HOST / DB_NAME / DB_USER / DB_PASS\n");
 printf("dan APP_URL di %s/config.php\n", $out);
+printf("\nImport %s/database/setup.sql sekali di phpMyAdmin.\n", $build);

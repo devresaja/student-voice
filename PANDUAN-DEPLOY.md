@@ -20,9 +20,11 @@ API dan panel berada di origin yang sama, dan panel memanggil API **langsung di 
    - `DB_NAME` — bentuknya `if0_XXXXXXXX_student_voice`
    - `DB_USER` — biasanya sama dengan `DB_NAME`
    - `DB_PASS`
-3. Buka **phpMyAdmin** untuk database itu, lalu import berurutan:
-   1. `database/schema.sql`
-   2. `database/seed.sql`
+3. Buka **phpMyAdmin** untuk database itu, tab **Import**, pilih berkas
+   `database/setup.sql`, lalu **Go**.
+
+   Satu berkas itu sudah berisi tabel dan data awal. Aman ditekan dua kali —
+   tabel tidak dibuat ulang dan data tidak jadi ganda.
 
 > Jangan import `database/demo.sql` di produksi — itu data contoh.
 
@@ -36,19 +38,25 @@ Dari akar repo:
 php tools/build-deploy.php
 ```
 
-Hasilnya di `build/htdocs/`. Struktur yang dihasilkan:
+Hasilnya di `build/`, tiga bagian:
 
 ```
-htdocs/
-  index.php          landing
-  .htaccess          front controller landing
-  assets/
-  admin/             panel + .htaccess sendiri
-  api/               API + .htaccess sendiri
-  src/               kode inti (ditolak .htaccess)
-  config.php         konfigurasi produksi
-  storage/logs/
+build/
+  htdocs/              isi ini yang diunggah ke htdocs hosting
+    index.php          landing
+    .htaccess          front controller landing
+    assets/
+    admin/             panel + .htaccess sendiri
+    api/               API + .htaccess sendiri
+    src/               kode inti (ditolak .htaccess)
+    config.php         konfigurasi produksi
+    storage/logs/
+  database/
+    setup.sql          import sekali lewat phpMyAdmin
+  PANDUAN-DEPLOY.md
 ```
+
+Versi zip dari ketiga bagian itu: `dist/student-voice-deploy.zip`.
 
 Setelah itu edit `build/htdocs/config.php`:
 
@@ -67,9 +75,15 @@ Setelah itu edit `build/htdocs/config.php`:
 
 ## 3. Unggah
 
-Lewat File Manager atau FTP, unggah **isi** `build/htdocs/` ke folder `htdocs` akun. Bukan foldernya — langsung isinya.
+Yang diunggah hanya **isi** folder `build/htdocs/` — masuk ke folder `htdocs` akun.
+Bukan folder `htdocs`-nya, bukan juga folder `build/`.
 
-Kalau mengunggah ZIP, ekstrak di dalam `htdocs` lalu hapus ZIP-nya.
+Lewat File Manager atau FTP:
+
+1. Buka `htdocs` akun hosting.
+2. Unggah semua isi `build/htdocs/` ke situ (termasuk berkas titik seperti
+   `.htaccess` — File Manager kadang menyembunyikannya).
+3. `build/database/setup.sql` tidak ikut diunggah. Itu hanya untuk phpMyAdmin.
 
 Setelah selesai, pastikan yang bisa diakses:
 
@@ -148,6 +162,7 @@ Setiap ada perubahan kode:
 
 ```bash
 php tools/build-deploy.php
+tar -a -c -f dist/student-voice-deploy.zip -C build htdocs database PANDUAN-DEPLOY.md
 ```
 
 lalu unggah ulang isi `build/htdocs/` (timpa). `config.php` ikut tertimpa, jadi simpan salinan kredensialmu atau edit ulang setelah unggah.
